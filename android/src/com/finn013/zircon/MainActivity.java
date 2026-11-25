@@ -44,6 +44,7 @@ public class MainActivity extends Activity {
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
         Uri u = r.getUrl();
         if ("file".equals(u.getScheme())) return false;
+        if (!r.isForMainFrame()) return false;   // iframe в окошке ссылок
         try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) {}
         return true;
       }
@@ -68,6 +69,28 @@ public class MainActivity extends Activity {
     if (b != null) web.restoreState(b); else web.loadUrl("file:///android_asset/index.html");
   }
 
+  private void js(final String m) {
+    runOnUiThread(new Runnable() { public void run() { web.evaluateJavascript("window.__zUpd&&__zUpd(" + org.json.JSONObject.quote(m) + ")", null); } });
+  }
+  private boolean pendingInstall = false;
+  private void launchInstall() {
+    if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+      pendingInstall = true;
+      Toast.makeText(this, "Разрешите Zircon устанавливать обновления и вернитесь назад", Toast.LENGTH_LONG).show();
+      try { startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); } catch (Exception e) {}
+      return;
+    }
+    pendingInstall = false;
+    Intent i = new Intent(Intent.ACTION_VIEW);
+    i.setDataAndType(Uri.parse("content://" + getPackageName() + ".upd/Zircon.apk"), "application/vnd.android.package-archive");
+    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+    try { startActivity(i); } catch (Exception e) { js("Не удалось открыть установщик: " + e.getMessage()); }
+  }
+  @Override protected void onResume() {
+    super.onResume();
+    if (pendingInstall && (Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls())) launchInstall();
+  }
+
   @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
 
   @Override protected void onActivityResult(int req, int res, Intent data) {
@@ -85,6 +108,33 @@ public class MainActivity extends Activity {
   @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
 
   class Bridge {
+    @JavascriptInterface public int versionCode() {
+      try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception e) { return 0; }
+    }
+    @JavascriptInterface public void installUpdate(final String url) {
+      new Thread(new Runnable() { public void run() {
+        try {
+          if (!url.startsWith("https://")) throw new Exception("bad url");
+          File dir = new File(getCacheDir(), "upd"); dir.mkdirs();
+          File f = new File(dir, "Zircon.apk");
+          java.net.URL cur = new java.net.URL(url); java.net.HttpURLConnection c = null;
+          for (int i = 0; i < 6; i++) {
+            c = (java.net.HttpURLConnection) cur.openConnection();
+            c.setInstanceFollowRedirects(false); c.setConnectTimeout(20000); c.setReadTimeout(60000);
+            int code = c.getResponseCode();
+            if (code >= 300 && code < 400) { String loc = c.getHeaderField("Location"); c.disconnect(); cur = new java.net.URL(cur, loc); if (!"https".equals(cur.getProtocol())) throw new Exception("redirect"); continue; }
+            if (code != 200) throw new Exception("HTTP " + code);
+            break;
+          }
+          java.io.InputStream in = c.getInputStream(); FileOutputStream out = new FileOutputStream(f);
+          byte[] buf = new byte[65536]; int n; while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+          out.close(); in.close(); c.disconnect();
+          android.content.pm.PackageInfo pi = getPackageManager().getPackageArchiveInfo(f.getAbsolutePath(), 0);
+          if (pi == null || !getPackageName().equals(pi.packageName)) throw new Exception("файл повреждён");
+          runOnUiThread(new Runnable() { public void run() { launchInstall(); } });
+        } catch (final Exception e) { js("Не удалось скачать обновление: " + e.getMessage()); }
+      } }).start();
+    }
     @JavascriptInterface public void saveFile(final String name, final String b64, final String mime) {
       String msg;
       try {
