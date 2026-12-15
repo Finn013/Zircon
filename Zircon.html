@@ -327,6 +327,33 @@
         .para.editable { background: #fafafa; border: 1px dashed #d1d5db; }
         .para.editable:focus { outline: 2px solid var(--accent); background: #fff; }
         .para-tools { display: flex; gap: 4px; flex-shrink: 0; }
+        .zfs { font-size: .85em; } .zfl { font-size: 1.25em; } .zfxl { font-size: 1.5em; }
+        #zfmt-bar { position: fixed; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 3500; display: none; flex-wrap: wrap; gap: 4px; justify-content: center;
+                    max-width: calc(100vw - 16px); background: #fff; border: 1px solid #d1d5db; border-radius: 10px; padding: 6px; box-shadow: 0 4px 16px rgba(0,0,0,.18); }
+        #zfmt-bar button { min-width: 34px; height: 34px; border: 1px solid #d1d5db; background: #fff; border-radius: 6px; cursor: pointer; font-size: 15px; padding: 0 6px; touch-action: manipulation; }
+        #zfmt-bar .zdot { width: 22px; height: 22px; min-width: 22px; border-radius: 50%; align-self: center; }
+        #zfmt-bar .zsep { width: 1px; background: #e5e7eb; margin: 2px 2px; }
+        #ann-btn.zann-hot { background: #f97316 !important; color: #fff !important; border-color: #ea580c !important; animation: zannp 1.6s ease-in-out infinite; }
+        #ann-btn .zann-n { display: inline-block; min-width: 16px; margin-left: 3px; padding: 0 4px; border-radius: 8px; background: #2563eb; color: #fff; font-size: 11px; font-weight: 700; line-height: 16px; }
+        #ann-btn.zann-hot .zann-n { background: #fff; color: #ea580c; }
+        @keyframes zannp { 0%,100% { box-shadow: 0 0 0 0 rgba(249,115,22,.55); } 50% { box-shadow: 0 0 0 6px rgba(249,115,22,0); } }
+        #zann .modal-content { max-width: 620px; width: calc(100vw - 20px); padding: 16px; max-height: 88vh; overflow: auto; }
+        #zann .zan-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+        #zann .zan-c { border: 1px solid #e5e7eb; border-left: 5px solid #f97316; border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+        #zann .zan-c.zan-old { border-left-color: #9ca3af; }
+        #zann .zan-c.zan-off { opacity: .6; border-left-color: #d1d5db; }
+        #zann .zan-t { white-space: pre-wrap; word-break: break-word; font-size: 15px; margin: 6px 0; }
+        #zann .zan-m { color: #666; font-size: 12px; }
+        #zann input[type=text], #zann textarea { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; margin-top: 6px; font-family: inherit; }
+        #zann .zan-b { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+        #zann .zan-r { border-top: 1px solid #f0f0f0; padding: 5px 0; font-size: 13px; }
+        #zann details > summary { cursor: pointer; font-weight: 600; margin: 10px 0 4px; }
+        #zelog { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 4000; width: min(640px, calc(100vw - 16px)); max-height: 60vh; overflow: auto;
+                 background: #fff; border: 1px solid #d1d5db; border-left: 5px solid #374151; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.22); padding: 10px 12px; font-size: 14px; }
+        #zelog .zel-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 6px; flex-wrap: wrap; }
+        #zelog .zel-e { border-top: 1px solid #eee; padding: 6px 0; }
+        #zelog .zel-m { color: #555; font-size: 13px; }
+        #zelog ul { margin: 3px 0 0 18px; padding: 0; }
         .para-tools button { border: 1px solid #d1d5db; background: #fff; border-radius: 4px; cursor: pointer; padding: 2px 7px; font-size: 13px; }
 
         /* Уровни доступа */
@@ -404,6 +431,7 @@
         #zfab.dirty .zfab-note { display: block; }
         #zfab.dirty button { box-shadow: 0 0 0 3px #ffe08a, 0 3px 10px rgba(0,0,0,.25); }
         #tables-container { padding-bottom: 96px; }
+        #tables-container { zoom: var(--zscale, 1); }
         .zfiles-lvl { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; color: #555; margin: 0 0 10px; }
         .zblock-next { margin-top: 14px; }
         .zupd-banner { background: #fff3bf; border: 1px solid #f08c00; color: #5c3c00; border-radius: 8px; padding: 10px 12px; margin: 0 0 10px; font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
@@ -918,6 +946,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                 <button class="btn btn-success" id="save-cloud-btn" onclick="app.saveToCloud()">💾 Сохранить</button>
                 <button class="btn" id="github-sync-btn" onclick="app.syncWithGitHub()">🔄 Синхронизация</button>
                 <button class="btn btn-secondary zicon-btn" id="settings-btn" onclick="app.openSettings()" title="Настройки">⚙️</button>
+                <button class="btn btn-secondary zicon-btn" id="ann-btn" onclick="app.openAnn()" title="Объявления" style="display:none;">📢<span class="zann-n" id="ann-cnt" style="display:none;"></span></button>
                 <button class="btn btn-secondary" onclick="app.logout()">Выйти</button>
             </div>
         </div>
@@ -1116,6 +1145,12 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                     </select>
                 </div>
                 <div style="font-size:12px;color:#888;margin-top:4px;">Настройка этого устройства. За минуту до выхода появится предупреждение. Выключить может только супер-админ; для остальных уровней максимум 8 часов.</div>
+                <div style="margin-top:14px;padding-top:12px;border-top:1px solid #eee;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><label for="zscale" style="font-size:14px;">🔠 Размер текста</label><span id="zscale-val" style="font-size:13px;color:#555;">100%</span></div>
+                    <input type="range" id="zscale" min="100" max="300" step="10" value="100" oninput="app.setTextScale(this.value)" style="width:100%;margin-top:6px;">
+                    <div style="display:flex;justify-content:space-between;font-size:12px;color:#888;"><span>обычный</span><span>огромный</span></div>
+                    <div style="font-size:12px;color:#888;margin-top:4px;">Настройка этого устройства. Увеличивает вкладки с таблицами и текстом.</div>
+                </div>
                 <div id="zupd-row" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid #eee;">
                     <div style="font-size:14px;margin-bottom:6px;">🔔 Обновление программы у всех</div>
                     <div id="zupd-status" style="font-size:12px;color:#555;margin-bottom:6px;"></div>
@@ -1124,6 +1159,11 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                         <button class="btn btn-secondary" id="zupd-off" onclick="app.requireUpdate(false)">Снять</button>
                     </div>
                     <div style="font-size:12px;color:#888;margin-top:4px;">Только супер-админ. Сохраняется в облако сразу. У всех, чья версия старее, после синхронизации появится предупреждение со ссылкой на скачивание. Работать им не запрещается.</div>
+                </div>
+                <div id="zelog-row" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid #eee;">
+                    <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;"><input type="checkbox" id="zelog-on" onchange="app.setEditLogOn(this.checked)"> 📝 Показывать правки после синхронизации</label>
+                    <button class="btn btn-secondary" style="margin-top:6px;" onclick="app.closeSettings();app.showEditLog(true)">Открыть историю правок</button>
+                    <div style="font-size:12px;color:#888;margin-top:4px;">Только супер-админ. Вверху появляется сообщение: кто (номер устройства и ваша метка), какой уровень, когда и что изменил. Записи каждого уровня зашифрованы его ключом.</div>
                 </div>
                 </div>
                 <div class="zset-pane" data-p="access" id="zset-access"></div>
@@ -1147,6 +1187,9 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
 <li>Нажмите на ячейку и пишите. Правая кнопка мыши или долгое нажатие — меню ячейки, строки и столбца: вставка и удаление, цвета, жирный, выравнивание, ссылки, объединение, уровень доступа.</li>
 <li>Меню столбца: переименовать, ширина, разделитель справа, свернуть в полоску, закрепить, цвет шапки, расписание открытия.</li>
 <li>Ctrl+клик выделяет несколько ячеек, Ctrl+Z отменяет последнее действие.</li>
+<li>В тексте выделите слова — внизу панель: жирный, курсив, подчёркнутый, зачёркнутый, размер, цвет, маркер, ⌫ убрать формат.</li>
+<li>Супер-админ после синхронизации видит вверху новые правки: кто, какой уровень, когда и что изменено. Отключается в ⚙️ «Общие».</li>
+<li>📢 Объявления: уровни 1 и 2 создают (кнопка 📢 → «＋ Новое»), выбирают, кому показать и как отвечать. Объявление появляется после входа и синхронизации, пока вы не ответите; «Ответить позже» — кнопка 📢 вверху станет оранжевой. Ответы с именем, уровнем и устройством видят уровни 1 и 2; там же «Отменить объявление».</li>
 </ul>
 <h4>Вкладки и блоки</h4>
 <ul>
@@ -1164,7 +1207,9 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
 <h4>Поиск</h4>
 <p>Кнопка 🔍 справа в строке вкладок (уровни 1–2). Enter — следующее совпадение, ⬆️⬇️ — по совпадениям, воронка — показать только строки с совпадениями, 🗂️ — искать по всем вкладкам, Esc — закрыть.</p>
 <h4>Файлы</h4>
-<p>Вкладка «📁 Файлы» хранит файлы на GitHub в зашифрованном виде, со своим паролем. Формат .hvx открывается и в программе Hypervault. Кто видит вкладку, выбирает супер-админ прямо в ней.</p>
+<p>Вкладка «📁 Файлы» передаёт файлы через GitHub в зашифрованном виде. Перетащите файлы (можно сразу несколько), укажите, от кого, и задайте пароль — получится одна отправка со своим паролем. Список отправок видят все, кому открыта вкладка; расшифровать может только тот, кто знает пароль этой отправки. Кнопка «⬇️ .hvx» скачивает файл без расшифровки — его открывает и программа Hypervault тем же паролем. Кто видит список и кто может отправлять, выбирает супер-админ прямо во вкладке. Удалить отправку могут уровни 1–2 и сам отправитель со своего устройства.</p>
+<p>Файлы хранятся в отдельной ветке <code>zircon-files</code> того же репозитория (таблицы её не касаются); после удаления история этой ветки автоматически сжимается до одного коммита, чтобы удалённые файлы не оставались на GitHub. За одну отправку — не больше 50 МБ.</p>
+<p>Для больших файлов есть режим «🔗 Ссылка»: вставьте ссылку на Google Диск (или другую), укажите, от кого, и подпись. Ссылку Диска программа превращает в прямое скачивание, кнопка «⬇️ Скачать» открывает её в браузере. Файл на Диске должен быть открыт по ссылке; очень большие файлы Google может показать с предупреждением о проверке на вирусы. Для приватности сначала зашифруйте файл (.hvx, например в Hypervault) и кладите на Диск его — а скачанный .hvx откройте кнопкой «📂 Открыть .hvx с устройства» и паролем.</p>
 <h4>История версий</h4>
 <p>Вкладка «🕘 История» в настройках (уровни 1–2): последние 20 сохранений. «Загрузить» подставляет версию в редактор; чтобы оставить её, нажмите «Сохранить».</p>
 <h4>Автооткрытие по расписанию</h4>
@@ -1200,7 +1245,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
         const CONFIG = {
             // Коды доступа (в продакшене можно использовать хеши)
             APP_NAME: 'Zircon',
-            APP_VER: '1.7.2',
+            APP_VER: '1.10',
             RELEASES_URL: 'https://github.com/Finn013/Zircon/releases/latest',
             PAGES_URL: 'https://finn013.github.io/Zircon/',
             LEVEL_COLORS: true,   // цвет интерфейса зависит от уровня (запоминается на устройстве)
@@ -1540,6 +1585,14 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
             return aesEnc(await importRaw(rawKey), 'uhabr:part:' + k, enc.encode(JSON.stringify(obj)));
           }
 
+          // 1.9: журнал правок уровня k — массив записей, шифруется ключом уровня k
+          async function sealLog(k, rawKey, arr) { return aesEnc(await importRaw(rawKey), 'uhabr:elog:' + k, enc.encode(JSON.stringify(arr))); }
+          async function openLog(k, rawKey, o) { const a = JSON.parse(dec.decode(await aesDec(await importRaw(rawKey), 'uhabr:elog:' + k, o))); return Array.isArray(a) ? a : []; }
+
+          // 1.10: отдельная запись (объявление, ответ), шифр ключом уровня
+          async function sealObj(aad, rawKey, obj) { return aesEnc(await importRaw(rawKey), aad, enc.encode(JSON.stringify(obj))); }
+          async function openObj(aad, rawKey, o) { return JSON.parse(dec.decode(await aesDec(await importRaw(rawKey), aad, o))); }
+
           // passwords[n-1] — пароль уровня n; keysRaw[n-1] — ключ уровня n; parts[k] — открытые данные уровня k
           async function seal(passwords, keysRaw, parts, iter) {
             iter = iter || ITER;
@@ -1713,10 +1766,10 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
             return { tables: out, conflicts: conflicts };
           }
 
-          return { ITER, validId, secIds, mergeTables, clampLvl, newKeys, seal, sealPart, openSlot, readParts,
+          return { ITER, validId, secIds, mergeTables, clampLvl, newKeys, seal, sealPart, openSlot, readParts, sealLog, openLog, sealObj, openObj,
                    normalizeRows, assignOrder, splitTables, mergeParts,
                    _forceJS: v => { forceJS = !!v; }, _hasNative: () => !!native,
-                   _raw: { derive: deriveW, enc: rawEnc, dec: rawDec, rnd: rnd } };
+                   _raw: { derive: deriveW, enc: rawEnc, dec: rawDec, rnd: rnd, imp: importRaw } };
         })();
 
         // ==================== .hvx — формат Hypervault (HVX3): PBKDF2-SHA256 + AES-256-GCM блоками ====================
@@ -1834,6 +1887,14 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                     if (s) { const c = this.parseConn(s); if (!c.error) this._applyConn(c); }
                 } catch (e) {}
             },
+            _textScale() { let v = 100; try { v = parseInt(localStorage.getItem('zircon_text_scale'), 10) || 100; } catch (e) {} return Math.min(300, Math.max(100, v)); },
+            setTextScale(v, quiet) {
+                v = Math.min(300, Math.max(100, parseInt(v, 10) || 100));
+                if (!quiet) { try { localStorage.setItem('zircon_text_scale', String(v)); } catch (e) {} }
+                document.documentElement.style.setProperty('--zscale', String(v / 100));
+                const r = document.getElementById('zscale'); if (r && +r.value !== v) r.value = v;
+                const t = document.getElementById('zscale-val'); if (t) t.textContent = v + '%';
+            },
             _setTabs() {
                 const L = this.state.level, t = [['sync', '🔄 Синхронизация'], ['gen', 'Общие']];
                 if (L === 1) t.push(['access', '🔑 Доступ'], ['sched', '📅 Расписание']);
@@ -1852,6 +1913,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                 document.getElementById('settings-input').value = '';
                 this._renderSettingsStatus();
                 this._syncIdleSelect();
+                this.setTextScale(this._textScale(), true);
                 this._renderUpdRow();
                 document.getElementById('settings-modal').classList.add('show');
                 this._setPane(tab, arg);
@@ -2043,6 +2105,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
 
             // ==================== ИНИЦИАЛИЗАЦИЯ ====================
             init() {
+                this.setTextScale(this._textScale(), true);
                 console.log('🚀 Инициализация приложения...');
                 
                 // Обработчик Enter на экране входа
@@ -2113,6 +2176,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                 if (this.state.activeTab === tabId) return;
 
                 this.state.activeTab = tabId;
+                this._saveLastTab();
 
                 // Обновляем активную кнопку
                 document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -2121,6 +2185,18 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
 
                 // Перерисовываем таблицы для новой вкладки
                 this.renderTables();
+            },
+
+            // 1.8.3: последняя открытая вкладка — своя у каждого устройства (и уровня), другим не передаётся
+            _lastTabKey() { return 'zircon_last_tab:' + (CONFIG.GITHUB.repo || '') + '/' + (CONFIG.GITHUB.file || '') + ':' + this.state.level; },
+            _saveLastTab() { if (this.state.level === null) return; try { localStorage.setItem(this._lastTabKey(), this.state.activeTab); } catch (e) {} },
+            _restoreLastTab() {
+                if (this._tabRestored || this.state.level === null) return;
+                this._tabRestored = true;
+                let t = null; try { t = localStorage.getItem(this._lastTabKey()); } catch (e) {}
+                if (!t) return;
+                const ok = t === 'files' ? this._filesVisible() : this._tabOrder().includes(t);
+                if (ok) this.state.activeTab = t;
             },
 
             // ==================== ВХОД В СИСТЕМУ ====================
@@ -2192,6 +2268,413 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                 const t = Vault.mergeParts(parts);
                 this.state.tables = t; this.state.unsavedChanges = {}; this.state.history = {};
                 this.state.baseTables = JSON.parse(JSON.stringify(this.state.tables));
+                if (this.state.level === 1 && this._editLogOn()) setTimeout(() => this.showEditLog(false), 400);
+                setTimeout(() => this._annAfterSync(), 600);
+            },
+
+            // ==================== ОБЪЯВЛЕНИЯ (1.10) ====================
+            // vault.ann  = [{ id, k, off?, d }]      d — {id,t,dev,lvl,plat,to[],mode:'ok'|'text',text}, шифр ключом уровня k = max(адресаты, 2)
+            // vault.annr = [{ a, id, k, d }]         d — {a,id,t,dev,lvl,plat,name,text?}, шифр ключом уровня k = max(уровень отвечающего, 2)
+            // Уровни 1 и 2 читают всё. Отвечающий читает только свои ответы (и ответы своего уровня).
+            _annKey(p) { return 'zircon_ann_' + p + ':' + (CONFIG.GITHUB.repo || '') + '/' + (CONFIG.GITHUB.file || ''); },
+            _annOps() { try { const a = JSON.parse(localStorage.getItem(this._annKey('pend')) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } },
+            _annOpsSet(a) { try { if (a.length) localStorage.setItem(this._annKey('pend'), JSON.stringify(a)); else localStorage.removeItem(this._annKey('pend')); } catch (e) {} },
+            _annApply(obj, ops) {
+                const ann = ((obj && obj.ann) || []).map(x => Object.assign({}, x)), annr = ((obj && obj.annr) || []).slice();
+                (ops || []).forEach(o => {
+                    if (o.op === 'add' && o.e && !ann.some(x => x.id === o.e.id)) ann.push(o.e);
+                    else if (o.op === 'ans' && o.e && !annr.some(x => x.id === o.e.id)) annr.push(o.e);
+                    else if (o.op === 'off') ann.forEach(x => { if (x.id === o.id) x.off = 1; });
+                });
+                const keep = ann.slice(-100), ids = new Set(keep.map(x => x.id));
+                return { ann: keep, annr: annr.filter(x => ids.has(x.a)).slice(-3000) };
+            },
+            async _annWrite(fileObj, base, rk) {
+                const ops = this._annOps();
+                let { ann, annr } = this._annApply(base, ops);
+                if (rk) {   // смена паролей: перешифровать новыми ключами
+                    const st = this.state, re = async (list, aad) => {
+                        const out = [];
+                        for (const e of list) {
+                            try { const d = await Vault.openObj(aad(e), st.keys[e.k], e.d); out.push(Object.assign({}, e, { d: await Vault.sealObj(aad(e), rk.keysRaw[e.k - 1], d) })); } catch (x) {}
+                        }
+                        return out;
+                    };
+                    ann = await re(ann, e => 'uhabr:ann:' + e.id + ':' + e.k);
+                    annr = await re(annr, e => 'uhabr:annr:' + e.a + ':' + e.id + ':' + e.k);
+                }
+                if (ann.length) fileObj.ann = ann;
+                if (annr.length) fileObj.annr = annr;
+                return ops;
+            },
+            _annDone(sent) {
+                if (!sent || !sent.length) return;
+                const ids = new Set(sent.map(o => JSON.stringify(o)));
+                this._annOpsSet(this._annOps().filter(o => !ids.has(JSON.stringify(o))));
+            },
+            // Отправка только объявлений/ответов, не трогая несохранённые правки таблиц
+            async _annPush() {
+                const st = this.state, ops = this._annOps();
+                if (!ops.length || !CONFIG.GITHUB.enabled || !st.vault || !st.vault.file) return !ops.length;
+                if (this._annBusy) return false;
+                this._annBusy = true;
+                try {
+                    const { repo, branch, file } = CONFIG.GITHUB;
+                    for (let i = 0; i < 4; i++) {
+                        const r = await this._fetchVaultFile();
+                        if (!r) return false;
+                        if (JSON.stringify(r.obj.slots) !== JSON.stringify(st.vault.file.slots)) { this.showToast('Администратор сменил пароли. Войдите заново.', 'error'); return false; }
+                        const obj = JSON.parse(JSON.stringify(r.obj)), ap = this._annApply(r.obj, ops);
+                        if (ap.ann.length) obj.ann = ap.ann; else delete obj.ann;
+                        if (ap.annr.length) obj.annr = ap.annr; else delete obj.annr;
+                        const text = JSON.stringify(obj);
+                        const resp = await fetch(`https://api.github.com/repos/${repo}/contents/${encodeURI(file)}`, {
+                            method: 'PUT', headers: { 'Authorization': `token ${this.getGitHubToken()}`, 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ message: `Announcements - ${new Date().toISOString()}`, content: this.b64EncodeUnicode(text), branch: branch, sha: r.sha })
+                        });
+                        if (resp.status === 409 || resp.status === 422) continue;
+                        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                        const sha = (await resp.json()).content.sha;
+                        // если в моих частях никто ничего не менял — переходим на новую версию; иначе оставляем старую,
+                        // чтобы следующее «Сохранить» прошло через обычное слияние
+                        const same = st.keys && Object.keys(st.keys).every(k => JSON.stringify((r.obj.parts && r.obj.parts[k]) || null) === st.vault.baseParts[k]);
+                        if (same) { st.vault.file = obj; st.vault.sha = sha; if (!this.hasUnsavedChanges()) this._cacheSave({ text: text, sha: sha }); }
+                        else { st.vault.file.ann = obj.ann; st.vault.file.annr = obj.annr; }
+                        this._annDone(ops);
+                        return true;
+                    }
+                    return false;
+                } catch (e) { console.warn('Объявления не отправлены', e); return false; }
+                finally { this._annBusy = false; this._annRefreshBtn(); }
+            },
+            async _annRead() {
+                const st = this.state, out = { list: [], ans: {} }, keys = st.keys;
+                if (!st.vault || !st.vault.file || !keys) return out;
+                const v = this._annApply(st.vault.file, this._annOps());
+                for (const e of v.ann) {
+                    if (!keys[e.k]) continue;
+                    try { const d = await Vault.openObj('uhabr:ann:' + e.id + ':' + e.k, keys[e.k], e.d); if (d && d.id === e.id) out.list.push(Object.assign({}, d, { off: !!e.off })); } catch (x) {}
+                }
+                for (const e of v.annr) {
+                    if (!keys[e.k]) continue;
+                    try { const d = await Vault.openObj('uhabr:annr:' + e.a + ':' + e.id + ':' + e.k, keys[e.k], e.d); if (d && d.a === e.a) (out.ans[e.a] = out.ans[e.a] || []).push(d); } catch (x) {}
+                }
+                out.list.sort((a, b) => String(b.t).localeCompare(String(a.t)));
+                Object.values(out.ans).forEach(l => l.sort((a, b) => String(a.t).localeCompare(String(b.t))));
+                return out;
+            },
+            _annMine(x) { return x.dev === this._deviceId() && x.lvl === this.state.level; },
+            _annSplit(data) {
+                const L = this.state.level, me = this._deviceId(), fresh = [], read = [];
+                data.list.forEach(x => {
+                    if (x.off || !(x.to || []).includes(L) || this._annMine(x)) return;
+                    const my = (data.ans[x.id] || []).find(r => r.dev === me && r.lvl === L);
+                    if (my) read.push({ x, my }); else fresh.push(x);
+                });
+                return { fresh, read };
+            },
+            async _annRefreshBtn(data) {
+                const btn = document.getElementById('ann-btn'), cnt = document.getElementById('ann-cnt');
+                if (!btn) return;
+                if (this.state.level === null) { btn.style.display = 'none'; return; }
+                data = data || await this._annRead();
+                if (this.state.level === null) { btn.style.display = 'none'; return; }
+                const sp = this._annSplit(data), L = this.state.level;
+                btn.style.display = (L <= 2 || sp.fresh.length || sp.read.length) ? '' : 'none';
+                let n = sp.fresh.length, title = 'Объявления';
+                btn.classList.toggle('zann-hot', n > 0);
+                if (n) title = 'Есть объявления без ответа: ' + n;
+                else if (L <= 2) {
+                    let seen = ''; try { seen = localStorage.getItem(this._annKey('rseen')) || ''; } catch (e) {}
+                    const me = this._deviceId();
+                    n = Object.values(data.ans).reduce((s, l) => s + l.filter(r => r.t > seen && r.dev !== me).length, 0);
+                    if (n) title = 'Новых ответов: ' + n;
+                }
+                btn.title = title;
+                cnt.textContent = n ? String(n) : ''; cnt.style.display = n ? '' : 'none';
+            },
+            async _annAfterSync() {
+                if (this.state.level === null) return;
+                const pend = this._annOps().length;
+                const data = await this._annRead();
+                if (this.state.level === null) return;
+                await this._annRefreshBtn(data);
+                const later = this._annLater || new Set();
+                if (this._annSplit(data).fresh.some(x => !later.has(x.id))) this.openAnn(true);
+                if (pend) this._annPush();
+            },
+            _annName() { try { return localStorage.getItem('zircon_ann_name') || ''; } catch (e) { return ''; } },
+            async openAnn(auto) {
+                if (this.state.level === null) return;
+                const data = await this._annRead();
+                if (this.state.level === null) return;
+                const sp = this._annSplit(data), L = this.state.level, me = this._deviceId();
+                const later = this._annLater || (this._annLater = new Set());
+                const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+                const btn = (label, cls, fn) => { const b = mk('button', 'btn ' + cls, label); b.type = 'button'; b.onclick = fn; return b; };
+                let ov = document.getElementById('zann');
+                if (ov) ov.remove();
+                ov = mk('div', 'modal show'); ov.id = 'zann';
+                const box = mk('div', 'modal-content'); ov.appendChild(box);
+                const close = () => { ov.remove(); this._annRefreshBtn(); };
+                ov.onclick = e => { if (e.target === ov) close(); };
+                const h = mk('div', 'zan-h'); h.appendChild(mk('b', null, '📢 Объявления'));
+                const hb = mk('span'); hb.style.cssText = 'display:flex;gap:6px;';
+                if (L <= 2) hb.appendChild(btn('＋ Новое', 'btn-success', () => this._annCreate(box, close)));
+                hb.appendChild(btn('✕', 'btn-secondary', close));
+                h.appendChild(hb); box.appendChild(h);
+                const PL = { A: 'Android', I: 'iOS', W: 'Windows', M: 'macOS', L: 'Linux', X: '' }, labels = this._devLabels();
+                const meta = (x, extra) => {
+                    const m = mk('div', 'zan-m'); m.appendChild(this._badge(Vault.clampLvl(x.lvl)));
+                    m.appendChild(document.createTextNode(' ' + this.formatDate(x.t) + (extra || ''))); return m;
+                };
+                const devTxt = r => ' · устр. ' + String(r.dev || '?') + (labels[r.dev] ? ' — ' + labels[r.dev] : '') + (PL[r.plat] ? ' · ' + PL[r.plat] : '') + (r.dev === me ? ' (это устройство)' : '');
+                // --- новые для меня ---
+                if (!sp.fresh.length) box.appendChild(mk('div', 'zan-m', 'Новых объявлений нет.'));
+                sp.fresh.forEach(x => {
+                    const c = mk('div', 'zan-c'); c.appendChild(meta(x, later.has(x.id) ? ' · отложено' : ''));
+                    c.appendChild(mk('div', 'zan-t', String(x.text || '')));
+                    const nm = mk('input'); nm.type = 'text'; nm.placeholder = 'Ваше имя (обязательно)'; nm.value = this._annName(); nm.maxLength = 60; c.appendChild(nm);
+                    let ta = null;
+                    if (x.mode === 'text') { ta = mk('textarea'); ta.rows = 3; ta.placeholder = 'Ваш ответ'; ta.maxLength = 2000; c.appendChild(ta); }
+                    const b = mk('div', 'zan-b');
+                    b.appendChild(btn(x.mode === 'text' ? '📨 Отправить ответ' : '✔ Да, прочитал', 'btn-success', async () => {
+                        const name = nm.value.trim(), text = ta ? ta.value.trim() : '';
+                        if (!name) { nm.focus(); this.showToast('Укажите имя', 'warning'); return; }
+                        if (ta && !text) { ta.focus(); this.showToast('Напишите ответ', 'warning'); return; }
+                        try { localStorage.setItem('zircon_ann_name', name); } catch (e) {}
+                        await this._annAnswer(x, name, text);
+                        later.delete(x.id);
+                        this.openAnn(auto);
+                    }));
+                    b.appendChild(btn('Ответить позже', 'btn-secondary', () => {
+                        later.add(x.id);
+                        c.remove();
+                        if (auto && sp.fresh.every(y => later.has(y.id))) close();
+                        this.showToast('Ответить можно позже — кнопка 📢 вверху', 'info');
+                    }));
+                    c.appendChild(b); box.appendChild(c);
+                });
+                // --- прочитанные (перечитать) ---
+                if (sp.read.length) {
+                    const d = mk('details'); d.appendChild(mk('summary', null, 'Прочитанные (' + sp.read.length + ')'));
+                    sp.read.forEach(({ x, my }) => {
+                        const c = mk('div', 'zan-c zan-old'); c.appendChild(meta(x)); c.appendChild(mk('div', 'zan-t', String(x.text || '')));
+                        c.appendChild(mk('div', 'zan-m', 'Ваш ответ (' + this.formatDate(my.t) + ', ' + my.name + '): ' + (my.text || '✔ Да, прочитал')));
+                        d.appendChild(c);
+                    });
+                    box.appendChild(d);
+                }
+                // --- для уровней 1 и 2: все объявления и ответы ---
+                if (L <= 2) {
+                    let seen = ''; try { seen = localStorage.getItem(this._annKey('rseen')) || ''; } catch (e) {}
+                    let top = seen;
+                    const d = mk('details'); d.open = !sp.fresh.length;
+                    d.appendChild(mk('summary', null, 'Все объявления и ответы (' + data.list.length + ')'));
+                    if (!data.list.length) d.appendChild(mk('div', 'zan-m', 'Объявлений пока нет. Нажмите «＋ Новое».'));
+                    data.list.forEach(x => {
+                        const ans = data.ans[x.id] || [], nw = ans.filter(r => r.t > seen && r.dev !== me).length;
+                        ans.forEach(r => { if (r.t > top) top = r.t; });
+                        const c = mk('div', 'zan-c' + (x.off ? ' zan-off' : ' zan-old'));
+                        c.appendChild(meta(x, devTxt(x) + ' · кому: ' + (x.to || []).join(', ') + ' · ' + (x.mode === 'text' ? 'ответ текстом' : '«Да, прочитал»') + (x.off ? ' · ОТМЕНЕНО' : '')));
+                        c.appendChild(mk('div', 'zan-t', String(x.text || '')));
+                        const rd = mk('details'); rd.open = nw > 0; rd.appendChild(mk('summary', null, 'Ответы: ' + ans.length + (nw ? ' (новых ' + nw + ')' : '')));
+                        if (!ans.length) rd.appendChild(mk('div', 'zan-m', 'Пока никто не ответил.'));
+                        ans.forEach(r => {
+                            const e = mk('div', 'zan-r'); e.appendChild(this._badge(Vault.clampLvl(r.lvl)));
+                            e.appendChild(mk('b', null, ' ' + String(r.name || '?')));
+                            e.appendChild(document.createTextNode(' — ' + (r.text ? String(r.text) : '✔ Да, прочитал')));
+                            e.appendChild(mk('div', 'zan-m', this.formatDate(r.t) + devTxt(r) + (r.t > seen && r.dev !== me ? ' · новый' : '')));
+                            rd.appendChild(e);
+                        });
+                        c.appendChild(rd);
+                        if (!x.off) { const b = mk('div', 'zan-b'); b.appendChild(btn('Отменить объявление', 'btn-secondary', async () => {
+                            if (!await this._confirmDialog('Отменить объявление? Оно перестанет показываться. Ответы останутся у вас в списке.', 'Отменить', '#dc3545')) return;
+                            await this._annQueue({ op: 'off', id: x.id }); this.openAnn();
+                        })); c.appendChild(b); }
+                        d.appendChild(c);
+                    });
+                    box.appendChild(d);
+                    if (top && top > seen && !auto) { try { localStorage.setItem(this._annKey('rseen'), top); } catch (e) {} }
+                }
+                document.body.appendChild(ov);
+                this._annRefreshBtn(data);
+            },
+            _annCreate(box, close) {
+                const L = this.state.level;
+                if (L === null || L > 2) return;
+                box.innerHTML = '';
+                const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+                box.appendChild(mk('div', 'zan-h')).appendChild(mk('b', null, '📢 Новое объявление'));
+                const ta = mk('textarea'); ta.rows = 5; ta.placeholder = 'Текст объявления'; ta.maxLength = 4000; box.appendChild(ta);
+                box.appendChild(mk('div', 'zan-m', 'Кому показать:')).style.marginTop = '10px';
+                const lv = mk('div', 'zan-b'), cbs = {};
+                [1, 2, 3, 4].forEach(l => {
+                    const lab = mk('label'); lab.style.cssText = 'display:flex;align-items:center;gap:4px;cursor:pointer;';
+                    const cb = mk('input'); cb.type = 'checkbox'; cb.checked = l >= 3; cbs[l] = cb;
+                    lab.appendChild(cb); lab.appendChild(this._badge(l)); lv.appendChild(lab);
+                });
+                box.appendChild(lv);
+                box.appendChild(mk('div', 'zan-m', 'Как отвечать:')).style.marginTop = '10px';
+                const md = mk('div', 'zan-b'), rb = {};
+                [['ok', '✔ «Да, прочитал» + имя'], ['text', '✍️ Ответ текстом + имя']].forEach(([v, t], i) => {
+                    const lab = mk('label'); lab.style.cssText = 'display:flex;align-items:center;gap:4px;cursor:pointer;';
+                    const r = mk('input'); r.type = 'radio'; r.name = 'zan-mode'; r.checked = i === 0; rb[v] = r;
+                    lab.appendChild(r); lab.appendChild(document.createTextNode(t)); md.appendChild(lab);
+                });
+                box.appendChild(md);
+                const b = mk('div', 'zan-b'); b.style.marginTop = '14px';
+                const pub = mk('button', 'btn btn-success', 'Опубликовать'); pub.type = 'button';
+                pub.onclick = async () => {
+                    const text = ta.value.trim(), to = [1, 2, 3, 4].filter(l => cbs[l].checked);
+                    if (!text) { ta.focus(); this.showToast('Напишите текст', 'warning'); return; }
+                    if (!to.length) { this.showToast('Выберите, кому показать', 'warning'); return; }
+                    pub.disabled = true;
+                    await this._annPublish(text, to, rb.text.checked ? 'text' : 'ok');
+                    this.openAnn();
+                };
+                const cn = mk('button', 'btn btn-secondary', 'Отмена'); cn.type = 'button'; cn.onclick = () => this.openAnn();
+                b.appendChild(pub); b.appendChild(cn); box.appendChild(b);
+                ta.focus();
+            },
+            async _annQueue(op) {
+                const ops = this._annOps(); ops.push(op); this._annOpsSet(ops);
+                this._annRefreshBtn();
+                const ok = await this._annPush();
+                this.showToast(ok ? 'Отправлено' : 'Сохранено на устройстве, отправится при следующей синхронизации', ok ? 'success' : 'warning');
+                return ok;
+            },
+            async _annPublish(text, to, mode) {
+                const st = this.state, id = 'a' + this._hex(5);
+                const d = { id, t: new Date().toISOString(), dev: this._deviceId(), lvl: st.level, plat: this._deviceInfo().plat, to: to, mode: mode, text: text };
+                const k = Math.max(Math.max.apply(null, to), 2);
+                const e = { id, k, d: await Vault.sealObj('uhabr:ann:' + id + ':' + k, st.keys[k], d) };
+                return this._annQueue({ op: 'add', e: e });
+            },
+            async _annAnswer(x, name, text) {
+                const st = this.state, id = 'r' + this._hex(5), k = Math.max(st.level, 2);
+                const d = { a: x.id, id, t: new Date().toISOString(), dev: this._deviceId(), lvl: st.level, plat: this._deviceInfo().plat, name: name };
+                if (text) d.text = text;
+                const e = { a: x.id, id, k, d: await Vault.sealObj('uhabr:annr:' + x.id + ':' + id + ':' + k, st.keys[k], d) };
+                return this._annQueue({ op: 'ans', e: e });
+            },
+
+            // ==================== ИСТОРИЯ ПРАВОК (1.9) ====================
+            // Каждое сохранение добавляет запись в журнал своего уровня (vault.elog[n], шифр ключом уровня n).
+            // Уровень 1 расшифровывает журналы всех уровней и видит сообщение вверху после синхронизации.
+            _editLogOn() { try { return localStorage.getItem('zircon_elog_on') !== '0'; } catch (e) { return true; } },
+            setEditLogOn(on) { try { localStorage.setItem('zircon_elog_on', on ? '1' : '0'); } catch (e) {} if (!on) { const b = document.getElementById('zelog'); if (b) b.remove(); } },
+            _editSeenKey() { return 'zircon_elog_seen:' + (CONFIG.GITHUB.repo || '') + '/' + (CONFIG.GITHUB.file || ''); },
+            _plainCell(c) { return String((c && c.text) || '').replace(/\s+/g, ' ').trim(); },
+            _editSummary(base, mine) {
+                const cut = v => { v = String(v || '').replace(/\s+/g, ' ').trim(); return v.length > 24 ? v.slice(0, 23) + '…' : v; };
+                const nm = t => (t && t.meta && (t.meta.title || t.meta.tab)) || 'без названия';
+                const lines = [], ids = new Set(Object.keys(base || {}).concat(Object.keys(mine || {})));
+                ids.forEach(sec => {
+                    if (!Vault.validId(sec)) return;
+                    const B = base && base[sec], M = mine && mine[sec];
+                    if (!B && !M) return;
+                    const isText = ((M || B).meta && (M || B).meta.type) === 'text';
+                    if (!B) { lines.push('＋ ' + (isText ? 'текст' : 'таблица') + ' «' + cut(nm(M)) + '»'); return; }
+                    if (!M) { lines.push('− удалена «' + cut(nm(B)) + '»'); return; }
+                    const u = isText ? 'абз.' : 'стр.', p = [];
+                    if (nm(B) !== nm(M)) p.push('переименована (было «' + cut(nm(B)) + '»)');
+                    if (JSON.stringify(B.columns || null) !== JSON.stringify(M.columns || null)) p.push('столбцы');
+                    const ms = m => JSON.stringify(Object.assign({}, m || {}, { updated: undefined, title: undefined, tab: undefined }));
+                    if (ms(B.meta) !== ms(M.meta)) p.push('настройки');
+                    const bm = {}, mm = {};
+                    (B.rows || []).forEach(r => { bm[r.id] = r; }); (M.rows || []).forEach(r => { mm[r.id] = r; });
+                    const add = (M.rows || []).filter(r => !bm[r.id]), del = (B.rows || []).filter(r => !mm[r.id]);
+                    let ch = 0, fmt = 0, lv = 0, ex = null;
+                    (M.rows || []).forEach(r => {
+                        const o = bm[r.id]; if (!o) return;
+                        if ((o.lvl || 4) !== (r.lvl || 4)) lv++;
+                        const n = Math.max((o.cells || []).length, (r.cells || []).length);
+                        for (let i = 0; i < n; i++) {
+                            const a = (o.cells || [])[i], b = (r.cells || [])[i];
+                            const ta = this._plainCell(a), tb = this._plainCell(b);
+                            if (ta !== tb) { ch++; if (!ex) ex = [ta, tb]; }
+                            else if (JSON.stringify(a || null) !== JSON.stringify(b || null)) fmt++;
+                        }
+                    });
+                    if (add.length) { const f = add.map(r => (r.cells || []).map(c => this._plainCell(c)).filter(Boolean).join(' | ')).find(Boolean); p.push('+' + add.length + ' ' + u + (f ? ' («' + cut(f) + '»)' : '')); }
+                    if (del.length) p.push('−' + del.length + ' ' + u);
+                    if (ch) p.push('изм. ' + ch + (isText ? ' абз.' : ' яч.') + (ex ? ' («' + cut(ex[0]) + '» → «' + cut(ex[1]) + '»)' : ''));
+                    if (fmt) p.push('формат ' + fmt);
+                    if (lv) p.push('уровень у ' + lv + ' ' + u);
+                    if (p.length) lines.push('«' + cut(nm(M)) + '»: ' + p.join(', '));
+                });
+                return lines.slice(0, 12);
+            },
+            _editEntry() {
+                const st = this.state; if (st.level === null) return null;
+                const mine = {};
+                Object.keys(st.tables).forEach(sec => { if (st.tables[sec] && Vault.validId(sec)) mine[sec] = st.tables[sec]; });
+                const ch = st.rekey ? ['🔑 смена паролей'] : this._editSummary(st.baseTables || {}, mine);
+                if (!ch.length) return null;
+                return { id: this._hex(4), t: new Date().toISOString(), dev: this._deviceId(), lvl: st.level, plat: this._deviceInfo().plat, ch: ch };
+            },
+            async _editLogWrite(fileObj, base, rk) {
+                const st = this.state, n = st.level, e = this._pendingEdit, old = (base && base.elog) || {};
+                const out = {};
+                try {
+                    if (rk) {   // смена паролей: перешифровать журналы всех уровней новыми ключами
+                        for (let k = 1; k <= 4; k++) {
+                            let arr = [];
+                            if (old[k] && st.keys && st.keys[k]) { try { arr = await Vault.openLog(k, st.keys[k], old[k]); } catch (x) { arr = []; } }
+                            if (k === n && e) arr.push(e);
+                            if (arr.length) out[k] = await Vault.sealLog(k, rk.keysRaw[k - 1], arr.slice(-300));
+                        }
+                    } else {
+                        for (let k = 1; k <= 4; k++) {
+                            if (k !== n || !e) { if (old[k]) out[k] = old[k]; continue; }
+                            let arr = [];
+                            if (old[k]) { try { arr = await Vault.openLog(k, st.keys[k], old[k]); } catch (x) { arr = []; } }
+                            arr.push(e);
+                            out[k] = await Vault.sealLog(k, st.keys[k], arr.slice(-300));
+                        }
+                    }
+                } catch (x) { console.warn('Журнал правок не записан', x); }
+                if (Object.keys(out).length) fileObj.elog = out;
+            },
+            async _editLogRead() {
+                const st = this.state, f = st.vault && st.vault.file, all = [];
+                if (!f || !f.elog || !st.keys) return all;
+                for (const k of Object.keys(st.keys)) {
+                    if (!f.elog[k]) continue;
+                    try { (await Vault.openLog(k, st.keys[k], f.elog[k])).forEach(x => { if (x && x.t) all.push(x); }); } catch (e) {}
+                }
+                all.sort((a, b) => String(b.t).localeCompare(String(a.t)));
+                return all;
+            },
+            async showEditLog(full) {
+                if (this.state.level !== 1) return;
+                const all = await this._editLogRead();
+                let seen = ''; try { seen = localStorage.getItem(this._editSeenKey()) || ''; } catch (e) {}
+                const me = this._deviceId();
+                const list = full ? all.slice(0, 150) : all.filter(x => x.t > seen && !(x.dev === me && +x.lvl === 1));
+                const old = document.getElementById('zelog'); if (old) old.remove();
+                if (!full && !list.length) return;
+                const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+                const box = mk('div'); box.id = 'zelog';
+                const h = mk('div', 'zel-h');
+                h.appendChild(mk('span', null, full ? '📝 История правок (' + all.length + ')' : '📝 Новые правки: ' + list.length));
+                const btns = mk('span'); btns.style.cssText = 'display:flex;gap:6px;';
+                const close = () => { const top = all[0] && all[0].t; if (top && top > seen) { try { localStorage.setItem(this._editSeenKey(), top); } catch (e) {} } box.remove(); };
+                if (!full) { const b = mk('button', 'btn btn-secondary', 'Вся история'); b.onclick = () => { close(); this.showEditLog(true); }; btns.appendChild(b); }
+                const ok = mk('button', 'btn btn-success', 'Понятно'); ok.onclick = close; btns.appendChild(ok);
+                h.appendChild(btns); box.appendChild(h);
+                if (!list.length) box.appendChild(mk('div', 'zel-m', 'Записей пока нет. Они появляются, когда кто-то сохраняет изменения в Zircon 1.9 и новее.'));
+                const labels = this._devLabels(), PL = { A: 'Android', I: 'iOS', W: 'Windows', M: 'macOS', L: 'Linux', X: '' };
+                list.forEach(x => {
+                    const e = mk('div', 'zel-e'), m = mk('div', 'zel-m');
+                    m.appendChild(this._badge(Vault.clampLvl(x.lvl)));
+                    m.appendChild(document.createTextNode(' ' + this.formatDate(x.t) + ' · устр. ' + String(x.dev || '?') + (labels[x.dev] ? ' — ' + labels[x.dev] : '') + (PL[x.plat] ? ' · ' + PL[x.plat] : '') + (x.dev === me ? ' (это устройство)' : '')));
+                    e.appendChild(m);
+                    const ul = mk('ul'); (x.ch || []).forEach(l => ul.appendChild(mk('li', null, String(l)))); e.appendChild(ul);
+                    box.appendChild(e);
+                });
+                document.body.appendChild(box);
             },
 
             async logout() {
@@ -2204,7 +2687,8 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                 const st = this.state;
                 st.currentMode = null; st.level = null; st.keys = null; st.editing = false; st.rekey = null;
                 st.vault = { file: null, sha: null, baseParts: {} };
-                st.tables = {}; st.activeTab = 'section_a';
+                st.tables = {}; st.activeTab = 'section_a'; this._tabRestored = false;
+                this._annLater = new Set(); { const z = document.getElementById('zann'); if (z) z.remove(); const ab = document.getElementById('ann-btn'); if (ab) ab.style.display = 'none'; }
                 st.unsavedChanges = {};
                 st.history = {};
                 st.selectedCell = null; st.selectedCells = []; st.clipboard = null; st.clipboardSig = null;
@@ -2416,16 +2900,100 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                 return lv;
             },
 
+            // 1.9: разрешённая разметка внутри абзаца: b i u s <br> и span с классом размера и цветом из палитры
+            _FMT_FG: ['#dc2626', '#2563eb', '#16a34a', '#ea580c', '#6b7280'],
+            _FMT_BG: ['#fef08a', '#bbf7d0', '#bfdbfe', '#fecaca'],
+            _fmtColor(v, list) {
+                v = String(v || '').trim().toLowerCase();
+                const m = /^rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(v);
+                if (m) v = '#' + [m[1], m[2], m[3]].map(x => (+x).toString(16).padStart(2, '0')).join('');
+                return list.includes(v) ? v : '';
+            },
+            _fmtClean(html) {
+                const tpl = document.createElement('template'); tpl.innerHTML = String(html || '');
+                const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const walk = (node) => {
+                    let out = '';
+                    node.childNodes.forEach((n, idx) => {
+                        if (n.nodeType === 3) { out += esc(n.nodeValue); return; }
+                        if (n.nodeType !== 1) return;
+                        const tag = n.nodeName;
+                        if (tag === 'BR') { out += '<br>'; return; }
+                        let inner = walk(n);
+                        if (tag === 'DIV' || tag === 'P') { out += (idx > 0 && !/<br>$/.test(out) ? '<br>' : '') + inner; return; }
+                        if (!inner) return;
+                        const st = n.style || {}, wr = [];
+                        let cls = '', fg = '', bg = '';
+                        if (tag === 'B' || tag === 'STRONG' || /^(bold|[6-9]00)$/.test(st.fontWeight || '')) wr.push('b');
+                        if (tag === 'I' || tag === 'EM' || st.fontStyle === 'italic') wr.push('i');
+                        const td = (st.textDecorationLine || st.textDecoration || '');
+                        if (tag === 'U' || /underline/.test(td)) wr.push('u');
+                        if (tag === 'S' || tag === 'STRIKE' || tag === 'DEL' || /line-through/.test(td)) wr.push('s');
+                        if (tag === 'FONT') {
+                            const sz = +n.getAttribute('size');
+                            cls = sz && sz <= 2 ? 'zfs' : sz === 5 ? 'zfl' : sz >= 6 ? 'zfxl' : '';
+                            fg = this._fmtColor(n.getAttribute('color'), this._FMT_FG);
+                        }
+                        if (tag === 'SPAN' && n.classList) ['zfs', 'zfl', 'zfxl'].forEach(c => { if (n.classList.contains(c)) cls = c; });
+                        const fs = st.fontSize || '';
+                        if (fs) cls = /small|0\.8/.test(fs) ? 'zfs' : /x-large|xx-large|1\.5/.test(fs) ? 'zfxl' : /large|1\.2/.test(fs) ? 'zfl' : cls;
+                        fg = this._fmtColor(st.color, this._FMT_FG) || fg;
+                        bg = this._fmtColor(st.backgroundColor, this._FMT_BG);
+                        wr.forEach(w => { inner = '<' + w + '>' + inner + '</' + w + '>'; });
+                        const fsz = { zfs: '0.85em', zfl: '1.25em', zfxl: '1.5em' }[cls] || '';
+                        if (fsz || fg || bg) inner = '<span style="' + (fsz ? 'font-size:' + fsz + ';' : '') + (fg ? 'color:' + fg + ';' : '') + (bg ? 'background-color:' + bg + ';' : '') + '">' + inner + '</span>';
+                        out += inner;
+                    });
+                    return out;
+                };
+                return walk(tpl.content).replace(/(<br>)+$/, '');
+            },
+            _fmtBar() {
+                let bar = document.getElementById('zfmt-bar');
+                if (bar) return bar;
+                bar = document.createElement('div'); bar.id = 'zfmt-bar';
+                const cmd = (c, v) => { try { document.execCommand('styleWithCSS', false, false); } catch (e) {} document.execCommand(c, false, v); };
+                const add = (html, title, fn, cls, css) => {
+                    const b = document.createElement('button'); b.type = 'button'; b.innerHTML = html; b.title = title;
+                    if (cls) b.className = cls; if (css) b.style.cssText = css;
+                    b.addEventListener('pointerdown', e => { e.preventDefault(); fn(); });
+                    b.addEventListener('mousedown', e => e.preventDefault());
+                    bar.appendChild(b);
+                };
+                const sep = () => { const d = document.createElement('span'); d.className = 'zsep'; bar.appendChild(d); };
+                add('<b>Ж</b>', 'Жирный (Ctrl+B)', () => cmd('bold'));
+                add('<i>К</i>', 'Курсив (Ctrl+I)', () => cmd('italic'));
+                add('<u>Ч</u>', 'Подчёркнутый (Ctrl+U)', () => cmd('underline'));
+                add('<s>З</s>', 'Зачёркнутый', () => cmd('strikeThrough'));
+                sep();
+                add('<span style="font-size:11px">A</span>', 'Мелкий', () => cmd('fontSize', '2'));
+                add('A', 'Обычный размер', () => cmd('fontSize', '3'));
+                add('<span style="font-size:18px">A</span>', 'Крупный', () => cmd('fontSize', '5'));
+                add('<span style="font-size:22px">A</span>', 'Очень крупный', () => cmd('fontSize', '6'));
+                sep();
+                this._FMT_FG.forEach(c => add('', 'Цвет текста', () => cmd('foreColor', c), 'zdot', 'background:' + c + ';'));
+                add('A', 'Обычный цвет', () => cmd('foreColor', '#000000'), null, 'font-weight:700;');
+                sep();
+                this._FMT_BG.forEach(c => add('', 'Маркер', () => cmd('hiliteColor', c), 'zdot', 'background:' + c + ';'));
+                add('⌫', 'Убрать всё форматирование', () => { cmd('removeFormat'); cmd('hiliteColor', 'transparent'); });
+                document.body.appendChild(bar);
+                document.addEventListener('focusin', e => { const p = e.target.closest && e.target.closest('.para.editable'); bar.style.display = p ? 'flex' : 'none'; });
+                document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!(a && a.closest && a.closest('.para.editable'))) bar.style.display = 'none'; }, 120));
+                return bar;
+            },
             _elText(el) { return (el.innerText !== undefined ? el.innerText : el.textContent).replace(/\r/g, '').replace(/\n+$/, ''); },
             _paraCommit(section, rid, el) {
                 const t = this.state.tables[section];
                 if (!t || !this.canEdit(section)) return;
                 const row = t.rows.find(r => r.id === rid);
                 if (!row) return;
-                const text = this._elText(el);
-                if (text === (row.cells[0].text || '')) return;
+                const text = this._elText(el), c0 = row.cells[0];
+                const h = this._fmtClean(el.innerHTML), html = /<(b|i|u|s|span)\b/i.test(h) ? h : null;
+                const oldHtml = (c0.html && c0.htmlT === (c0.text || '')) ? c0.html : null;
+                if (text === (c0.text || '') && html === oldHtml) return;
                 this.saveToHistory(section);
-                row.cells[0].text = text;
+                c0.text = text;
+                if (html) { c0.html = html; c0.htmlT = text; } else { delete c0.html; delete c0.htmlT; }
                 t.meta.updated = new Date().toISOString();
                 this.saveChanges(section);
             },
@@ -2497,12 +3065,13 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                     const p = document.createElement('div');
                     p.className = 'para' + (isEditable ? ' editable' : '');
                     p.dataset.pid = row.id;
-                    p.textContent = cell.text || '';
+                    if (cell.html && cell.htmlT === (cell.text || '')) p.innerHTML = this._fmtClean(cell.html); else p.textContent = cell.text || '';
                     p.style.fontWeight = cell.bold ? '700' : '400';
                     p.style.fontSize = ({ small: '0.85em', large: '1.35em' })[cell.fontSize] || '1em';
                     p.style.textAlign = ['left', 'center', 'right'].includes(cell.align) ? cell.align : 'left';
                     if (isEditable) {
                         p.contentEditable = 'true';
+                        this._fmtBar();
                         const rid = row.id;
                         p.addEventListener('blur', () => this._paraCommit(sectionId, rid, p));
                         p.addEventListener('keydown', (e) => {
@@ -2638,27 +3207,38 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
             _b64ToBytes(s) { const bin = atob(String(s).replace(/\s+/g, '')), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; },
             _bytesToB64(u) { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); },
             _httpErr(r) { return Object.assign(new Error(`HTTP ${r.status}`), { status: r.status }); },
-            async _ghGet(path) {   // → { bytes, sha } | null
-                const url = this._ghUrl(path) + `?ref=${encodeURIComponent(CONFIG.GITHUB.branch)}`;
+            async _ghGet(path, br) {   // → { bytes, sha } | null
+                const url = this._ghUrl(path) + `?ref=${encodeURIComponent(br || CONFIG.GITHUB.branch)}`;
                 const r = await fetch(url, { headers: this._ghHeaders(), cache: 'no-store' });
                 if (r.status === 404) return null;
                 if (!r.ok) throw this._httpErr(r);
                 const d = await r.json();
                 if (d.content) return { bytes: this._b64ToBytes(d.content), sha: d.sha };
-                const raw = await fetch(url, { headers: this._ghHeaders({ 'Accept': 'application/vnd.github.raw+json' }), cache: 'no-store' });
-                if (!raw.ok) throw this._httpErr(raw);
-                return { bytes: new Uint8Array(await raw.arrayBuffer()), sha: d.sha };
+                // > 1 МБ Contents API не отдаёт content: читаем raw, при сбое — через blob API
+                let raw = null;
+                try { raw = await fetch(url, { headers: this._ghHeaders({ 'Accept': 'application/vnd.github.raw+json' }), cache: 'no-store' }); } catch (e) { raw = null; }
+                if (raw && raw.ok) return { bytes: new Uint8Array(await raw.arrayBuffer()), sha: d.sha };
+                const bl = await this._ghApi('GET', 'git/blobs/' + d.sha);
+                return { bytes: this._b64ToBytes(bl.content || ''), sha: d.sha };
             },
-            async _ghPut(path, bytes, sha, message) {   // → sha нового содержимого
-                const body = { message: message, content: this._bytesToB64(bytes), branch: CONFIG.GITHUB.branch };
+            _ghRepoUrl(p) { return `https://api.github.com/repos/${CONFIG.GITHUB.repo}/${p}`; },
+            async _ghApi(method, p, body) {   // git data API и прочие JSON-запросы
+                const o = { method: method, headers: this._ghHeaders(body ? { 'Content-Type': 'application/json' } : {}), cache: 'no-store' };
+                if (body) o.body = JSON.stringify(body);
+                const r = await fetch(this._ghRepoUrl(p), o);
+                if (!r.ok) throw this._httpErr(r);
+                return r.status === 204 ? null : r.json();
+            },
+            async _ghPut(path, bytes, sha, message, br) {   // → sha нового содержимого
+                const body = { message: message, content: this._bytesToB64(bytes), branch: br || CONFIG.GITHUB.branch };
                 if (sha) body.sha = sha;
                 const r = await fetch(this._ghUrl(path), { method: 'PUT', headers: this._ghHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(body) });
                 if (!r.ok) throw this._httpErr(r);
                 return (await r.json()).content.sha;
             },
-            async _ghDelete(path, message, sha) {
-                if (!sha) { const g = await this._ghGet(path); if (!g) return; sha = g.sha; }
-                const r = await fetch(this._ghUrl(path), { method: 'DELETE', headers: this._ghHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ message: message, sha: sha, branch: CONFIG.GITHUB.branch }) });
+            async _ghDelete(path, message, sha, br) {
+                if (!sha) { const g = await this._ghGet(path, br); if (!g) return; sha = g.sha; }
+                const r = await fetch(this._ghUrl(path), { method: 'DELETE', headers: this._ghHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ message: message, sha: sha, branch: br || CONFIG.GITHUB.branch }) });
                 if (!r.ok && r.status !== 404) throw this._httpErr(r);
             },
             async _ghList(dir) {   // → [{ name, sha }]
@@ -2874,198 +3454,442 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
             },
 
             // ==================== ВКЛАДКА «ФАЙЛЫ» (шифрованные файлы, формат Hypervault) ====================
-            _newFilesState() { return { pw: null, cache: null, list: null, sha: null, busy: false, exists: null, probing: false, error: null }; },
-            _filesIndexPath() { return this._basePath() + '_files/index.hvx'; },
-            _filesPath(id) { return this._basePath() + '_files/' + id + '.hvx'; },
-            _decodeIndex(files) {
-                const f = files.find(x => x.name === 'index.json') || files[0];
-                const j = JSON.parse(new TextDecoder().decode(f.data));
-                return Array.isArray(j.files) ? j.files : [];
+            // 1.8: список отправок шифруется ключом уровня просмотра (виден всем, кто вошёл и видит вкладку);
+            // каждая отправка — один .hvx (формат Hypervault) со своим паролем, который задаёт отправитель.
+            _newFilesState() { return { list: null, sha: null, busy: false, loaded: false, loading: false, error: null, queue: [], form: null, open: null }; },
+            _filesListPath() { return this._basePath() + '_files/list.json'; },
+            // 1.8.2: всё содержимое вкладки — в отдельной ветке zircon-files (таблицы и основная ветка не трогаются)
+            _filesBranch() { return 'zircon-files'; },
+            _filesMax: 50 * 1024 * 1024,
+            _filesSquashDelay: 20000,
+            _fbGet(path) { return this._ghGet(path, this._filesBranch()); },
+            async _fbPut(path, bytes, sha, msg) { await this._filesEnsureBranch(); return this._ghPut(path, bytes, sha, msg, this._filesBranch()); },
+            _fbDelete(path, msg, sha) { return this._ghDelete(path, msg, sha, this._filesBranch()); },
+            async _filesEnsureBranch() {
+                const key = CONFIG.GITHUB.repo, br = this._filesBranch();
+                if (this._fbReady === key) return;
+                try { await this._ghApi('GET', 'git/ref/heads/' + br); }
+                catch (e) {
+                    if (e.status !== 404) throw e;
+                    // ветки нет — создаём пустую (orphan): .keep → дерево → коммит без родителей → ref
+                    const blob = await this._ghApi('POST', 'git/blobs', { content: this._bytesToB64(new TextEncoder().encode('Zircon: зашифрованные файлы вкладки «Файлы»\n')), encoding: 'base64' });
+                    const tree = await this._ghApi('POST', 'git/trees', { tree: [{ path: '.keep', mode: '100644', type: 'blob', sha: blob.sha }] });
+                    const c = await this._ghApi('POST', 'git/commits', { message: 'zircon files init', tree: tree.sha, parents: [] });
+                    try { await this._ghApi('POST', 'git/refs', { ref: 'refs/heads/' + br, sha: c.sha }); }
+                    catch (e2) { if (e2.status !== 422) throw e2; }   // создали параллельно — не страшно
+                }
+                this._fbReady = key;
             },
-            _encodeIndex(list) { return { name: 'index.json', type: 'application/json', data: new TextEncoder().encode(JSON.stringify({ v: 1, files: list })) }; },
+            // Запись .hvx любого размера через git data API (blob → tree → commit → ref), с повтором при гонке
+            async _fbPutBlob(path, bytes, msg) {
+                await this._filesEnsureBranch();
+                const br = this._filesBranch();
+                const blob = await this._ghApi('POST', 'git/blobs', { content: this._bytesToB64(bytes), encoding: 'base64' });
+                for (let a = 0; a < 5; a++) {
+                    const ref = await this._ghApi('GET', 'git/ref/heads/' + br), head = ref.object.sha;
+                    const cm = await this._ghApi('GET', 'git/commits/' + head);
+                    const tree = await this._ghApi('POST', 'git/trees', { base_tree: cm.tree.sha, tree: [{ path: path, mode: '100644', type: 'blob', sha: blob.sha }] });
+                    const nc = await this._ghApi('POST', 'git/commits', { message: msg, tree: tree.sha, parents: [head] });
+                    try { await this._ghApi('PATCH', 'git/refs/heads/' + br, { sha: nc.sha, force: false }); return blob.sha; }
+                    catch (e) { if (e.status !== 422 && e.status !== 409) throw e; await new Promise(r => setTimeout(r, 300 * (a + 1))); }
+                }
+                throw new Error('ветка файлов занята, повторите');
+            },
+            // Сжать историю ветки zircon-files в один коммит (удалённые файлы перестают храниться в истории)
+            async _filesSquash(tries) {
+                tries = tries || 0;
+                if (this._fsqBusy) return 'busy';
+                this._fsqBusy = true;
+                const br = this._filesBranch();
+                try {
+                    const r1 = await this._ghApi('GET', 'git/ref/heads/' + br), s0 = r1.object.sha;
+                    const cm = await this._ghApi('GET', 'git/commits/' + s0);
+                    if (!cm.parents || !cm.parents.length) return 'single';
+                    const nc = await this._ghApi('POST', 'git/commits', { message: 'zircon files squash', tree: cm.tree.sha, parents: [] });
+                    const r2 = await this._ghApi('GET', 'git/ref/heads/' + br);
+                    if (r2.object.sha !== s0) {   // кто-то записал в ветку — откладываем
+                        clearTimeout(this._fsqT);
+                        if (tries < 3) this._fsqT = setTimeout(() => this._filesSquash(tries + 1), this._filesSquashDelay);
+                        else console.warn('Zircon: очистка истории файлов отложена — ветка занята');
+                        return 'deferred';
+                    }
+                    await this._ghApi('PATCH', 'git/refs/heads/' + br, { sha: nc.sha, force: true });
+                    return 'ok';
+                } catch (e) {
+                    if (e.status === 404) return 'none';
+                    console.warn('Zircon: очистка истории файлов', e);
+                    this.showToast('Очистка истории файлов не удалась (' + e.message + ')', 'warning');
+                    return 'error';
+                } finally { this._fsqBusy = false; }
+            },
+            async _filesMaybeSquash() {   // при отправке: если в ветке больше 30 коммитов
+                try {
+                    const c = await this._ghApi('GET', 'commits?sha=' + encodeURIComponent(this._filesBranch()) + '&per_page=31');
+                    if (Array.isArray(c) && c.length > 30) return this._filesSquash();
+                } catch (e) { console.warn('Zircon: проверка истории файлов', e); }
+                return 'skip';
+            },
+            _driveDirect(url) {   // ссылка Google Диска → прямое скачивание
+                const s = String(url || '').trim();
+                if (!/^https?:\/\/drive\.google\.com\//i.test(s)) return s;
+                const m = s.match(/\/file\/d\/([\w-]{10,})/) || s.match(/[?&]id=([\w-]{10,})/);
+                return m ? 'https://drive.google.com/uc?export=download&id=' + m[1] : s;
+            },
+            _openExternal(url) {   // в APK такая ссылка уходит во внешний браузер (shouldOverrideUrlLoading)
+                const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+                document.body.appendChild(a); a.click(); a.remove();
+            },
+            _filesPath(id) { return this._basePath() + '_files/' + id + '.hvx'; },
             _filesNote(text) { const el = document.getElementById('files-note'); if (el) el.textContent = text; },
             _filesTick() { return new Promise(r => setTimeout(r, 30)); },
             _fmtSize(n) { return n < 1024 ? n + ' Б' : n < 1048576 ? (n / 1024).toFixed(1) + ' КБ' : (n / 1048576).toFixed(1) + ' МБ'; },
-            _filesCanManage() { return this.state.level !== null && this.state.level <= 2 && this.state.editing; },
-
-            async _filesProbe() {
-                const f = this.state.files;
-                f.probing = true; f.error = null;
-                try { f.exists = !!(await this._ghGet(this._filesIndexPath())); }
-                catch (e) { f.exists = null; f.error = e.message; }
-                f.probing = false;
-                if (this.state.activeTab === 'files') this.renderTables();
+            _filesSendLvl() {
+                const t = this.state.tables.zsys_cfg, v = t && t.meta ? +t.meta.filesSend : 0;
+                return Math.min(v >= 1 && v <= 4 ? v : 4, this._filesLvl());
             },
-            async filesUnlock(pw, create) {
-                const f = this.state.files;
-                pw = String(pw || '').trim();
-                if (f.busy || !pw) return;
-                if (create && pw.length < 6) { this.showToast('Пароль файлов — не короче 6 символов', 'error'); return; }
-                f.busy = true;
-                this._filesNote(create ? 'Создаём хранилище…' : 'Проверка пароля…');
-                try {
-                    await this._filesTick();
-                    const got = await this._ghGet(this._filesIndexPath());
-                    if (create) {
-                        if (got) { this.showToast('Хранилище файлов уже существует', 'warning'); f.exists = true; return; }
-                        const enc = await Hvx.encrypt(pw, [this._encodeIndex([])]);
-                        f.sha = await this._ghPut(this._filesIndexPath(), enc.bytes, null, 'files: create');
-                        f.pw = pw; f.cache = enc.cache; f.list = []; f.exists = true;
-                        this.showToast('Хранилище файлов создано', 'success');
-                    } else {
-                        if (!got) { f.exists = false; this.showToast('Хранилище файлов ещё не создано', 'warning'); return; }
-                        const r = await Hvx.decrypt(pw, got.bytes);
-                        f.pw = pw; f.cache = r.cache; f.list = this._decodeIndex(r.files); f.sha = got.sha; f.exists = true;
-                    }
-                } catch (e) {
-                    this.showToast(e.message === 'password' ? 'Неверный пароль файлов' : e.message === 'format' ? 'Список файлов повреждён' : 'Ошибка: ' + e.message, 'error');
-                } finally { f.busy = false; this.renderTables(); }
+            _filesCanSend() { const L = this.state.level; return L !== null && L <= this._filesSendLvl(); },
+            _filesCanDelete(it) { const L = this.state.level; return L !== null && (L <= 2 || (it && it.dev && it.dev === this._deviceId() && L <= this._filesSendLvl())); },
+            async _filesKey(lvl) {
+                const raw = this.state.keys && this.state.keys[lvl];
+                if (!raw) throw new Error('нет ключа уровня ' + lvl);
+                return Vault._raw.imp(raw);
             },
-            filesLock() { const f = this.state.files; f.pw = null; f.cache = null; f.list = null; this.renderTables(); },
+            async _filesDecList(got, keys) {
+                const o = JSON.parse(new TextDecoder().decode(got.bytes));
+                const raw = (keys || this.state.keys || {})[o.lvl];
+                if (!raw) throw new Error('nokey');
+                const key = await Vault._raw.imp(raw);
+                let plain;
+                try { plain = await Vault._raw.dec(key, this._b64ToBytes(o.iv), new TextEncoder().encode('zircon:files:' + o.lvl), this._b64ToBytes(o.data)); }
+                catch (e) { throw new Error('key'); }
+                const j = JSON.parse(new TextDecoder().decode(plain));
+                return Array.isArray(j.files) ? j.files : [];
+            },
+            async _filesEncList(list) {
+                const lvl = this._filesLvl(), key = await this._filesKey(lvl), iv = Vault._raw.rnd(12);
+                const ct = await Vault._raw.enc(key, iv, new TextEncoder().encode('zircon:files:' + lvl), new TextEncoder().encode(JSON.stringify({ v: 2, files: list })));
+                return new TextEncoder().encode(JSON.stringify({ v: 2, lvl: lvl, iv: this._bytesToB64(iv), data: this._bytesToB64(ct) }));
+            },
+            _filesErrText(e) {
+                return e.message === 'key' ? 'Список зашифрован старым ключом (пароли менялись).' : e.message === 'nokey' ? 'Список зашифрован для другого уровня.' : e.message;
+            },
             async filesRefresh() {
                 const f = this.state.files;
-                if (!f.pw || f.busy) return;
-                f.busy = true; this._filesNote('Обновление…');
+                if (f.loading) return;
+                f.loading = true; f.error = null;
                 try {
-                    const got = await this._ghGet(this._filesIndexPath());
-                    if (!got) throw new Error('список не найден');
-                    const r = await Hvx.decrypt(f.pw, got.bytes, f.cache);
-                    f.cache = r.cache; f.list = this._decodeIndex(r.files); f.sha = got.sha;
-                } catch (e) { this.showToast(e.message === 'password' ? 'Пароль файлов изменился — откройте заново' : 'Ошибка: ' + e.message, 'error'); if (e.message === 'password') this.filesLock(); }
-                finally { f.busy = false; this.renderTables(); }
+                    const got = await this._fbGet(this._filesListPath());
+                    f.list = got ? await this._filesDecList(got) : []; f.sha = got ? got.sha : null; f.loaded = true;
+                } catch (e) { f.error = this._filesErrText(e); }
+                f.loading = false;
+                if (this.state.activeTab === 'files') this.renderTables();
             },
             // Изменение списка с повтором при конфликте записи
-            async _filesMutate(fn) {
-                const f = this.state.files, path = this._filesIndexPath();
-                for (let attempt = 0; attempt < 3; attempt++) {
-                    const got = await this._ghGet(path);
-                    let list = [];
-                    if (got) { const r = await Hvx.decrypt(f.pw, got.bytes, f.cache); list = this._decodeIndex(r.files); f.cache = r.cache; }
+            async _filesMutate(fn, keys) {
+                const f = this.state.files, path = this._filesListPath();
+                for (let attempt = 0; attempt < 4; attempt++) {
+                    const got = await this._fbGet(path);
+                    const list = got ? await this._filesDecList(got, keys) : [];
                     fn(list);
-                    const enc = await Hvx.encrypt(f.pw, [this._encodeIndex(list)], f.cache);
-                    try { f.sha = await this._ghPut(path, enc.bytes, got && got.sha, 'files: index'); f.list = list; return; }
+                    const bytes = await this._filesEncList(list);
+                    try { f.sha = await this._fbPut(path, bytes, got && got.sha, 'files: list'); f.list = list; f.loaded = true; return; }
                     catch (e) { if (e.status === 409 || e.status === 422) continue; throw e; }
                 }
                 throw new Error('конфликт при обновлении списка, повторите');
+            },
+            // Перешифровать список новым ключом (после смены паролей или уровня просмотра)
+            async _filesRekey(oldKeys) {
+                try { if (await this._fbGet(this._filesListPath())) await this._filesMutate(() => {}, oldKeys); }
+                catch (e) { this.showToast('Список файлов не перешифрован: ' + this._filesErrText(e), 'error'); }
             },
             _readFileBytes(file) {
                 if (file.arrayBuffer) return file.arrayBuffer().then(b => new Uint8Array(b));
                 return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(new Uint8Array(r.result)); r.onerror = () => rej(r.error); r.readAsArrayBuffer(file); });
             },
-            async filesAdd(file) { if (file) await this.filesAddBytes(file.name, file.type, await this._readFileBytes(file)); },
-            async filesAddBytes(name, type, data) {
+            filesQueue(fileList) {
                 const f = this.state.files;
-                if (!f.pw || f.busy || !this._filesCanManage()) return;
-                if (data.length > 20 * 1024 * 1024) { this.showToast('Файл больше 20 МБ — GitHub такое не принимает', 'error'); return; }
+                Array.from(fileList || []).forEach(x => { if (!f.queue.some(q => q.name === x.name && q.size === x.size)) f.queue.push(x); });
+                this.renderTables();
+            },
+            _filesForm() {
+                const f = this.state.files;
+                if (!f.form) { let from = ''; try { from = localStorage.getItem('zircon_files_from') || ''; } catch (e) {} f.form = { from: from, pw: '', pw2: '' }; }
+                return f.form;
+            },
+            async filesSend() {
+                const f = this.state.files;
+                if (f.busy || !this._filesCanSend()) return;
+                const fm = this._filesForm(); fm.from = String(fm.from || '').trim();
+                if (!f.queue.length) { this.showToast('Добавьте файлы', 'warning'); return; }
+                if (!fm.from) { this.showToast('Укажите, от кого', 'warning'); return; }
+                if (fm.pw.length < 4) { this.showToast('Пароль — не короче 4 символов', 'warning'); return; }
+                if (fm.pw !== fm.pw2) { this.showToast('Пароли не совпадают', 'warning'); return; }
+                const total = f.queue.reduce((n, x) => n + x.size, 0);
+                if (total > this._filesMax) { this.showToast('Больше 50 МБ за раз нельзя — разделите на несколько отправок или положите зашифрованный .hvx на Google Диск и отправьте ссылку', 'error'); return; }
+                f.busy = true;
+                try { localStorage.setItem('zircon_files_from', fm.from); } catch (e) {}
+                const id = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => b.toString(16).padStart(2, '0')).join('');
+                try {
+                    this._filesNote('Чтение файлов…'); await this._filesTick();
+                    const files = [];
+                    for (const x of f.queue) files.push({ name: x.name, type: x.type || 'application/octet-stream', data: await this._readFileBytes(x) });
+                    this._filesNote('Шифрование…'); await this._filesTick();
+                    const enc = await Hvx.encrypt(fm.pw, files);
+                    this._filesNote('Отправка…');
+                    await this._fbPutBlob(this._filesPath(id), enc.bytes, 'files: add');
+                    const entry = { id: id, from: fm.from, files: files.map(x => ({ n: x.name, s: x.data.length })), size: total, added: new Date().toISOString(), lvl: this.state.level, dev: this._deviceId() };
+                    try { await this._filesMutate(list => { list.push(entry); }); }
+                    catch (e) { await this._fbDelete(this._filesPath(id), 'files: rollback').catch(() => {}); throw e; }
+                    f.queue = [];
+                    this._filesMaybeSquash();
+                    fm.pw = ''; fm.pw2 = '';
+                    this.showToast('Отправлено: ' + files.length + ' ' + this._plFiles(files.length), 'success');
+                } catch (e) { this.showToast('Не удалось отправить: ' + this._filesErrText(e), 'error'); }
+                finally { f.busy = false; this._filesNote(''); this.renderTables(); }
+            },
+            async filesSendLink() {
+                const f = this.state.files;
+                if (f.busy || !this._filesCanSend()) return;
+                const fm = this._filesForm(); fm.from = String(fm.from || '').trim();
+                const url = String(fm.link || '').trim(), name = String(fm.lname || '').trim();
+                if (!/^https?:\/\/[^\s]+$/i.test(url)) { this.showToast('Вставьте ссылку вида https://…', 'warning'); return; }
+                if (!fm.from) { this.showToast('Укажите, от кого', 'warning'); return; }
+                f.busy = true;
+                try { localStorage.setItem('zircon_files_from', fm.from); } catch (e) {}
+                try {
+                    this._filesNote('Отправка…');
+                    const id = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => b.toString(16).padStart(2, '0')).join('');
+                    let host = ''; try { host = new URL(url).hostname; } catch (e) {}
+                    const entry = { id: id, from: fm.from, link: url, name: name || host || 'ссылка', added: new Date().toISOString(), lvl: this.state.level, dev: this._deviceId(), kind: 'link' };
+                    await this._filesMutate(list => { list.push(entry); });
+                    fm.link = ''; fm.lname = '';
+                    this.showToast('Ссылка добавлена', 'success');
+                } catch (e) { this.showToast('Не удалось добавить ссылку: ' + this._filesErrText(e), 'error'); }
+                finally { f.busy = false; this._filesNote(''); this.renderTables(); }
+            },
+            filesOpenLink(id) {
+                const it = (this.state.files.list || []).find(x => x.id === id);
+                if (!it || !it.link) return;
+                this._openExternal(this._driveDirect(it.link));
+            },
+            async _filesSaveDecrypted(r) {
+                for (let i = 0; i < r.files.length; i++) {
+                    this._saveBlob(new Blob([r.files[i].data], { type: r.files[i].type }), r.files[i].name);
+                    if (i < r.files.length - 1) await new Promise(res => setTimeout(res, 400));
+                }
+            },
+            async filesDecryptLocal(pw) {   // расшифровать .hvx, скачанный с Диска или полученный иначе
+                const f = this.state.files;
+                if (!f.local || f.busy || !pw) return;
                 f.busy = true;
                 try {
-                    this._filesNote('Шифрование…'); await this._filesTick();
-                    const id = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => b.toString(16).padStart(2, '0')).join('');
-                    const enc = await Hvx.encrypt(f.pw, [{ name: name, type: type || 'application/octet-stream', data: data }], f.cache);
-                    this._filesNote('Отправка…');
-                    await this._ghPut(this._filesPath(id), enc.bytes, null, 'files: add');
-                    try {
-                        await this._filesMutate(list => { list.push({ id: id, name: name, size: data.length, type: type || '', added: new Date().toISOString(), by: this.state.level }); });
-                    } catch (e) { await this._ghDelete(this._filesPath(id), 'files: rollback').catch(() => {}); throw e; }
-                    this.showToast('Файл добавлен', 'success');
-                } catch (e) { this.showToast('Не удалось добавить файл: ' + e.message, 'error'); }
-                finally { f.busy = false; this.renderTables(); }
+                    this._filesNote('Расшифровка…'); await this._filesTick();
+                    const r = await Hvx.decrypt(pw, await this._readFileBytes(f.local));
+                    await this._filesSaveDecrypted(r);
+                    f.local = null;
+                    this.showToast('Расшифровано и сохранено: ' + r.files.length + ' ' + this._plFiles(r.files.length), 'success');
+                } catch (e) { this.showToast(e.message === 'password' ? 'Неверный пароль' : 'Не удалось расшифровать: ' + e.message, 'error'); }
+                finally { f.busy = false; this._filesNote(''); this.renderTables(); }
             },
+            _plFiles(n) { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? 'файл' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'файла' : 'файлов'; },
             async filesDelete(id) {
-                const f = this.state.files, entry = (f.list || []).find(x => x.id === id);
-                if (!entry || f.busy || !this._filesCanManage()) return;
-                if (!await this._confirmDialog(`Удалить файл «${entry.name}»?`)) return;
+                const f = this.state.files, it = (f.list || []).find(x => x.id === id);
+                if (!it || f.busy || !this._filesCanDelete(it)) return;
+                const q = it.kind === 'link' ? `Удалить ссылку «${it.name || '—'}» от «${it.from || '—'}»?` : `Удалить отправку от «${it.from || '—'}» (${(it.files || []).length} ${this._plFiles((it.files || []).length)})?`;
+                if (!await this._confirmDialog(q)) return;
                 f.busy = true;
                 try {
                     await this._filesMutate(list => { const i = list.findIndex(x => x.id === id); if (i >= 0) list.splice(i, 1); });
-                    await this._ghDelete(this._filesPath(id), 'files: delete').catch(() => {});
-                    this.showToast('Файл удалён', 'success');
-                } catch (e) { this.showToast('Не удалось удалить: ' + e.message, 'error'); }
+                    if (it.kind !== 'link') await this._fbDelete(this._filesPath(id), 'files: delete').catch(() => {});
+                    this.showToast('Удалено', 'success');
+                    this._filesSquash();   // в фоне: удалённое не остаётся в истории ветки
+                } catch (e) { this.showToast('Не удалось удалить: ' + this._filesErrText(e), 'error'); }
                 finally { f.busy = false; this.renderTables(); }
             },
-            async filesDownload(id) {
-                const f = this.state.files, entry = (f.list || []).find(x => x.id === id);
-                if (!entry || f.busy) return;
+            _filesHvxName(it) { return String(it.from || 'files').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 40) + '_' + String(it.added || '').slice(0, 10) + '.hvx'; },
+            async filesDownloadRaw(id) {
+                const f = this.state.files, it = (f.list || []).find(x => x.id === id);
+                if (!it || f.busy) return;
                 f.busy = true;
                 try {
                     this._filesNote('Загрузка…');
-                    const got = await this._ghGet(this._filesPath(id));
+                    const got = await this._fbGet(this._filesPath(id));
+                    if (!got) throw new Error('файл не найден на сервере');
+                    this._saveBlob(new Blob([got.bytes], { type: 'application/octet-stream' }), this._filesHvxName(it));
+                    this.showToast('Скачан зашифрованный .hvx', 'success');
+                } catch (e) { this.showToast('Не удалось скачать: ' + e.message, 'error'); }
+                finally { f.busy = false; this._filesNote(''); }
+            },
+            async filesDecrypt(id, pw) {
+                const f = this.state.files, it = (f.list || []).find(x => x.id === id);
+                if (!it || f.busy || !pw) return;
+                f.busy = true;
+                try {
+                    this._filesNote('Загрузка…');
+                    const got = await this._fbGet(this._filesPath(id));
                     if (!got) throw new Error('файл не найден на сервере');
                     this._filesNote('Расшифровка…'); await this._filesTick();
-                    const r = await Hvx.decrypt(f.pw, got.bytes, f.cache);
-                    const file = r.files[0];
-                    this._saveBlob(new Blob([file.data], { type: file.type }), entry.name || file.name);
-                    this.showToast('Файл расшифрован и скачан', 'success');
-                } catch (e) { this.showToast(e.message === 'password' ? 'Пароль файлов не подходит' : 'Не удалось скачать: ' + e.message, 'error'); }
-                finally { f.busy = false; this._filesNote(''); }
+                    const r = await Hvx.decrypt(pw, got.bytes);
+                    await this._filesSaveDecrypted(r);
+                    f.open = null;
+                    this.showToast('Расшифровано и скачано: ' + r.files.length + ' ' + this._plFiles(r.files.length), 'success');
+                } catch (e) { this.showToast(e.message === 'password' ? 'Неверный пароль' : 'Не удалось расшифровать: ' + e.message, 'error'); }
+                finally { f.busy = false; this._filesNote(''); this.renderTables(); }
             },
 
             _renderFilesTab() {
-                const f = this.state.files, root = document.createElement('div');
-                root.className = 'table-section';
+                const f = this.state.files, L = this.state.level, root = document.createElement('div');
+                root.className = 'table-section zfiles';
                 root.style.cssText = 'padding:16px;background:#fff;border-radius:8px;';
-                const h = document.createElement('h2'); h.textContent = '📁 Файлы'; h.style.margin = '0 0 4px'; root.appendChild(h);
-                const sub = document.createElement('div'); sub.style.cssText = 'font-size:13px;color:#777;margin-bottom:12px;';
-                sub.textContent = 'Файлы шифруются на устройстве и хранятся на GitHub. Формат .hvx открывается и в Hypervault с тем же паролем. ';
-                const hv = document.createElement('a'); hv.href = 'https://github.com/Finn013/Hypervault'; hv.target = '_blank'; hv.rel = 'noopener noreferrer';
-                hv.textContent = 'Hypervault на GitHub'; hv.style.cssText = 'color:var(--accent2,#4b5563);font-weight:600;'; sub.appendChild(hv);
-                root.appendChild(sub);
-                if (this.state.level === 1) {
-                    const lr = document.createElement('div'); lr.className = 'zfiles-lvl';
-                    const lt = document.createElement('span'); lt.textContent = 'Кто видит вкладку «Файлы»:'; lr.appendChild(lt);
-                    const sel = document.createElement('select'); sel.id = 'files-lvl'; sel.style.cssText = 'padding:5px;border:1px solid #ccc;border-radius:6px;';
-                    [1, 2, 3, 4].forEach(l => { const o = document.createElement('option'); o.value = l; o.textContent = LVL_TXT[l]; if (l === this._filesLvl()) o.selected = true; sel.appendChild(o); });
-                    sel.onchange = () => this.setFilesLevel(sel.value);
-                    lr.appendChild(sel); root.appendChild(lr);
-                }
-                const note = document.createElement('div'); note.id = 'files-note'; note.style.cssText = 'font-size:13px;color:var(--accent);margin:8px 0;min-height:16px;';
+                const el = (tag, css, text) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (text !== undefined) e.textContent = text; return e; };
                 const mkBtn = (text, cls, fn, disabled) => { const b = document.createElement('button'); b.className = 'btn ' + (cls || ''); b.textContent = text; b.onclick = fn; if (disabled) b.disabled = true; return b; };
+                root.addEventListener('dragover', e => e.preventDefault());
+                root.addEventListener('drop', e => e.preventDefault());
+                const h = el('h2', 'margin:0 0 4px', '📁 Файлы'); root.appendChild(h);
+                const sub = el('div', 'font-size:13px;color:#777;margin-bottom:12px;', 'Каждая отправка шифруется на устройстве своим паролем и хранится на GitHub. Список видят все, у кого есть доступ к вкладке; открыть файлы может только тот, кто знает пароль отправки. Формат .hvx открывается и в ');
+                const hv = document.createElement('a'); hv.href = 'https://github.com/Finn013/Hypervault'; hv.target = '_blank'; hv.rel = 'noopener noreferrer';
+                hv.textContent = 'Hypervault'; hv.style.cssText = 'color:var(--accent2,#4b5563);font-weight:600;'; sub.appendChild(hv); sub.appendChild(document.createTextNode('.'));
+                root.appendChild(sub);
+                // ---- открыть .hvx с устройства (работает и без подключения) ----
+                const lb = el('div', 'margin-bottom:12px;');
+                const linp = document.createElement('input'); linp.type = 'file'; linp.id = 'files-local-input'; linp.accept = '.hvx,application/octet-stream'; linp.style.display = 'none';
+                linp.onchange = () => { const x = linp.files && linp.files[0]; linp.value = ''; if (x) { f.local = x; this.renderTables(); } };
+                lb.appendChild(linp);
+                lb.appendChild(mkBtn('📂 Открыть .hvx с устройства', 'btn-secondary', () => { if (!f.busy) linp.click(); }, f.busy));
+                if (f.local) {
+                    const w = el('div', 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;');
+                    w.appendChild(el('span', 'flex:1 1 100%;font-size:13px;word-break:break-all;', f.local.name + ' · ' + this._fmtSize(f.local.size || 0)));
+                    const lp = document.createElement('input'); lp.type = 'password'; lp.id = 'files-local-pw'; lp.placeholder = 'Пароль файла'; lp.autocomplete = 'off';
+                    lp.style.cssText = 'padding:8px;border:1px solid #ccc;border-radius:6px;flex:1 1 180px;min-width:0;';
+                    lp.onkeydown = ev => { if (ev.key === 'Enter') this.filesDecryptLocal(lp.value); };
+                    w.appendChild(lp);
+                    w.appendChild(mkBtn('Расшифровать и сохранить', 'btn-success', () => this.filesDecryptLocal(lp.value), f.busy));
+                    w.appendChild(mkBtn('✕', 'btn-secondary', () => { f.local = null; this.renderTables(); }, f.busy));
+                    lb.appendChild(w);
+                }
+                root.appendChild(lb);
+                if (L === 1) {
+                    const mkSel = (label, id, cur, fn) => {
+                        const lr = document.createElement('div'); lr.className = 'zfiles-lvl';
+                        lr.appendChild(el('span', '', label));
+                        const sel = document.createElement('select'); sel.id = id; sel.style.cssText = 'padding:5px;border:1px solid #ccc;border-radius:6px;';
+                        [1, 2, 3, 4].forEach(l => { const o = document.createElement('option'); o.value = l; o.textContent = LVL_TXT[l]; if (l === cur) o.selected = true; sel.appendChild(o); });
+                        sel.onchange = () => fn(sel.value); sel.disabled = f.busy;
+                        lr.appendChild(sel); root.appendChild(lr);
+                    };
+                    mkSel('Кто видит список и скачивает:', 'files-lvl', this._filesLvl(), v => this.setFilesLevel(v));
+                    mkSel('Кто отправляет файлы:', 'files-send-lvl', this._filesSendLvl(), v => this.setFilesSendLevel(v));
+                }
+                const note = el('div', 'font-size:13px;color:var(--accent);margin:8px 0;min-height:16px;'); note.id = 'files-note';
 
-                if (f.pw) {   // ---- открыто ----
-                    const bar = document.createElement('div'); bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;';
-                    bar.appendChild(mkBtn('🔄 Обновить', 'btn-secondary', () => this.filesRefresh(), f.busy));
-                    bar.appendChild(mkBtn('🔒 Закрыть', 'btn-secondary', () => this.filesLock(), f.busy));
-                    if (this._filesCanManage()) {
-                        const inp = document.createElement('input'); inp.type = 'file'; inp.id = 'files-input'; inp.style.display = 'none';
-                        inp.onchange = () => { const fl = inp.files[0]; inp.value = ''; this.filesAdd(fl); };
-                        bar.appendChild(inp);
-                        bar.appendChild(mkBtn('➕ Добавить файл', 'btn-success', () => inp.click(), f.busy));
-                    } else if (this.state.level <= 2) {
-                        const t = document.createElement('span'); t.style.cssText = 'font-size:12px;color:#888;align-self:center;'; t.textContent = 'Чтобы добавлять и удалять — включите «Редактировать»'; bar.appendChild(t);
+                if (!CONFIG.GITHUB.enabled) {
+                    root.appendChild(el('div', 'color:#777;padding:12px 0;', 'Нужна строка подключения (⚙️ → Синхронизация).'));
+                    return root;
+                }
+                // ---- отправка ----
+                if (this._filesCanSend()) {
+                    const box = el('div', 'border:1px solid #e5e7eb;border-radius:8px;padding:12px;margin-bottom:16px;');
+                    box.appendChild(el('div', 'font-weight:600;margin-bottom:8px;', '⬆️ Отправить'));
+                    const fm = this._filesForm(), isLink = fm.mode === 'link';
+                    const mt = el('div', 'display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;');
+                    const b1 = mkBtn('📎 Файлы', isLink ? 'btn-secondary' : 'btn-primary', () => { fm.mode = 'files'; this.renderTables(); }, f.busy); b1.id = 'files-mode-files';
+                    const b2 = mkBtn('🔗 Ссылка', isLink ? 'btn-primary' : 'btn-secondary', () => { fm.mode = 'link'; this.renderTables(); }, f.busy); b2.id = 'files-mode-link';
+                    mt.appendChild(b1); mt.appendChild(b2); box.appendChild(mt);
+                    const mkIn = (id, type, ph, k) => { const i = document.createElement('input'); i.id = id; i.type = type; i.placeholder = ph; i.autocomplete = type === 'password' ? 'new-password' : 'off'; i.value = fm[k] || ''; i.oninput = () => { fm[k] = i.value; }; i.style.cssText = 'padding:9px;border:1px solid #ccc;border-radius:6px;flex:1 1 180px;min-width:0;'; return i; };
+                    if (isLink) {
+                        const fields = el('div', 'display:flex;gap:8px;flex-wrap:wrap;');
+                        fields.appendChild(mkIn('files-link', 'url', 'Ссылка (Google Диск или другая)', 'link'));
+                        fields.appendChild(mkIn('files-from', 'text', 'От кого (имя)', 'from'));
+                        fields.appendChild(mkIn('files-lname', 'text', 'Название / подпись', 'lname'));
+                        box.appendChild(fields);
+                        const add = mkBtn('🔗 Добавить ссылку', 'btn-success', () => this.filesSendLink(), f.busy); add.style.marginTop = '8px'; box.appendChild(add);
+                        box.appendChild(el('div', 'font-size:12px;color:#888;margin-top:6px;', 'Файл на Диске должен быть открыт по ссылке; очень большие файлы Google может показать с предупреждением о проверке на вирусы. Для приватности сначала зашифруйте файл (.hvx) и кладите на Диск его. Ссылку видят только те, кому открыта вкладка (список зашифрован).'));
+                        root.appendChild(box);
+                    } else {
+                        const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.id = 'files-input'; inp.style.display = 'none';
+                        inp.onchange = () => { const fl = Array.from(inp.files || []); inp.value = ''; this.filesQueue(fl); };
+                        box.appendChild(inp);
+                        const dz = el('div', 'border:2px dashed #b6bcc6;border-radius:8px;padding:18px;text-align:center;color:#666;cursor:pointer;overflow-wrap:anywhere;', 'Перетащите файлы сюда или нажмите, чтобы выбрать');
+                        dz.className = 'zfiles-drop';
+                        dz.onclick = () => { if (!f.busy) inp.click(); };
+                        dz.addEventListener('dragover', e => { e.preventDefault(); dz.style.background = '#eef6ff'; dz.style.borderColor = 'var(--accent,#3b82f6)'; });
+                        dz.addEventListener('dragleave', () => { dz.style.background = ''; dz.style.borderColor = '#b6bcc6'; });
+                        dz.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); if (!f.busy) this.filesQueue(e.dataTransfer && e.dataTransfer.files); });
+                        box.appendChild(dz);
+                        if (f.queue.length) {
+                            const q = el('div', 'margin:8px 0;font-size:13px;');
+                            f.queue.forEach((x, i) => {
+                                const r = el('div', 'display:flex;align-items:center;gap:6px;padding:2px 0;');
+                                r.appendChild(el('span', 'flex:1;word-break:break-all;', x.name + ' · ' + this._fmtSize(x.size)));
+                                const rm = mkBtn('✕', 'btn-secondary', () => { f.queue.splice(i, 1); this.renderTables(); }, f.busy); rm.style.padding = '2px 8px'; r.appendChild(rm);
+                                q.appendChild(r);
+                            });
+                            const total = f.queue.reduce((n, x) => n + x.size, 0);
+                            q.appendChild(el('div', 'color:' + (total > this._filesMax ? '#b91c1c' : '#888') + ';margin-top:4px;', `Всего: ${f.queue.length} ${this._plFiles(f.queue.length)}, ${this._fmtSize(total)} (не больше 50 МБ за раз)`));
+                            box.appendChild(q);
+                        }
+                        const fields = el('div', 'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;');
+                        fields.appendChild(mkIn('files-from', 'text', 'От кого (имя)', 'from'));
+                        fields.appendChild(mkIn('files-pw1', 'password', 'Пароль для этих файлов', 'pw'));
+                        fields.appendChild(mkIn('files-pw2', 'password', 'Пароль ещё раз', 'pw2'));
+                        box.appendChild(fields);
+                        const send = mkBtn('🔒 Зашифровать и отправить', 'btn-success', () => this.filesSend(), f.busy || !f.queue.length);
+                        send.style.marginTop = '8px'; box.appendChild(send);
+                        box.appendChild(el('div', 'font-size:12px;color:#888;margin-top:6px;', 'Пароль сообщите тому, кто должен открыть файлы. Восстановить его нельзя.'));
+                        root.appendChild(box);
                     }
-                    root.appendChild(bar);
-                    if (!f.list.length) { const e = document.createElement('div'); e.style.cssText = 'padding:24px;text-align:center;color:#888;'; e.textContent = 'Файлов пока нет'; root.appendChild(e); }
+                }
+                // ---- список ----
+                const head = el('div', 'display:flex;align-items:center;gap:8px;margin-bottom:6px;');
+                head.appendChild(el('div', 'font-weight:600;flex:1;', 'Отправленные'));
+                head.appendChild(mkBtn('🔄', 'btn-secondary', () => this.filesRefresh(), f.busy || f.loading));
+                root.appendChild(head);
+                if (!f.loaded && !f.loading && !f.error) this.filesRefresh();
+                if (f.error) {
+                    root.appendChild(el('div', 'color:#b91c1c;padding:8px 0;', 'Не удалось загрузить список: ' + f.error));
+                } else if (!f.loaded) {
+                    root.appendChild(el('div', 'color:#777;padding:8px 0;', 'Загрузка…'));
+                } else if (!f.list.length) {
+                    root.appendChild(el('div', 'padding:20px;text-align:center;color:#888;', 'Отправок пока нет'));
+                } else {
                     f.list.slice().sort((a, b) => String(b.added).localeCompare(String(a.added))).forEach(it => {
-                        const row = document.createElement('div');
-                        row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee;flex-wrap:wrap;';
-                        const info = document.createElement('div'); info.style.cssText = 'flex:1;min-width:160px;word-break:break-all;';
-                        const nm = document.createElement('div'); nm.textContent = it.name; nm.style.fontWeight = '600';
-                        const mt = document.createElement('div'); mt.style.cssText = 'font-size:12px;color:#888;'; mt.textContent = `${this._fmtSize(it.size || 0)} · ${this.formatDate(it.added)}`;
-                        info.appendChild(nm); info.appendChild(mt); row.appendChild(info);
-                        row.appendChild(mkBtn('⬇️ Скачать', 'btn-secondary', () => this.filesDownload(it.id), f.busy));
-                        if (this._filesCanManage()) row.appendChild(mkBtn('🗑', 'btn-secondary', () => this.filesDelete(it.id), f.busy));
+                        const row = el('div', 'padding:10px 0;border-bottom:1px solid #eee;');
+                        row.className = 'zfiles-row';
+                        const top = el('div', 'display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;');
+                        const info = el('div', 'flex:1;min-width:160px;word-break:break-word;');
+                        const fl = it.files || [], isL = it.kind === 'link';
+                        info.appendChild(el('div', 'font-weight:600;', 'От: ' + (it.from || '—')));
+                        if (isL) {
+                            let host = ''; try { host = new URL(it.link).hostname; } catch (e) {}
+                            info.appendChild(el('div', 'font-size:12px;color:#888;', `${this.formatDate(it.added)} · 🔗 ссылка${host ? ' · ' + host : ''}`));
+                            info.appendChild(el('div', 'font-size:13px;color:#444;margin-top:2px;', '🔗 ' + (it.name || it.link)));
+                            top.appendChild(info);
+                            const lbt = el('div', 'display:flex;gap:6px;flex-wrap:wrap;');
+                            lbt.appendChild(mkBtn('⬇️ Скачать', 'btn-success', () => this.filesOpenLink(it.id), f.busy));
+                            if (this._filesCanDelete(it)) lbt.appendChild(mkBtn('🗑', 'btn-secondary', () => this.filesDelete(it.id), f.busy));
+                            top.appendChild(lbt); row.appendChild(top); root.appendChild(row);
+                            return;
+                        }
+                        info.appendChild(el('div', 'font-size:12px;color:#888;', `${this.formatDate(it.added)} · ${fl.length} ${this._plFiles(fl.length)} · ${this._fmtSize(it.size || 0)}`));
+                        const names = el('div', 'font-size:13px;color:#444;margin-top:2px;');
+                        names.textContent = fl.slice(0, 6).map(x => x.n).join(', ') + (fl.length > 6 ? ` и ещё ${fl.length - 6}` : '');
+                        info.appendChild(names); top.appendChild(info);
+                        const btns = el('div', 'display:flex;gap:6px;flex-wrap:wrap;');
+                        btns.appendChild(mkBtn('🔓 Расшифровать', 'btn-success', () => { f.open = f.open === it.id ? null : it.id; this.renderTables(); }, f.busy));
+                        btns.appendChild(mkBtn('⬇️ .hvx', 'btn-secondary', () => this.filesDownloadRaw(it.id), f.busy));
+                        if (this._filesCanDelete(it)) btns.appendChild(mkBtn('🗑', 'btn-secondary', () => this.filesDelete(it.id), f.busy));
+                        top.appendChild(btns); row.appendChild(top);
+                        if (f.open === it.id) {
+                            const w = el('div', 'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;');
+                            const pi = document.createElement('input'); pi.type = 'password'; pi.className = 'files-dec-pw'; pi.placeholder = 'Пароль этой отправки'; pi.autocomplete = 'off';
+                            pi.style.cssText = 'padding:8px;border:1px solid #ccc;border-radius:6px;flex:1 1 180px;min-width:0;';
+                            pi.onkeydown = ev => { if (ev.key === 'Enter') this.filesDecrypt(it.id, pi.value); };
+                            w.appendChild(pi); w.appendChild(mkBtn('Расшифровать и скачать', 'btn-success', () => this.filesDecrypt(it.id, pi.value), f.busy));
+                            row.appendChild(w);
+                            setTimeout(() => { try { pi.focus(); } catch (e) {} }, 0);
+                        }
                         root.appendChild(row);
                     });
-                } else {      // ---- закрыто ----
-                    if (f.exists === null && !f.error && !f.probing) this._filesProbe();
-                    const wrap = document.createElement('div'); wrap.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;';
-                    if (f.error) {
-                        const t = document.createElement('div'); t.textContent = 'Не удалось проверить хранилище (' + f.error + ')'; t.style.color = '#b91c1c'; wrap.appendChild(t);
-                        wrap.appendChild(mkBtn('Повторить', 'btn-secondary', () => { f.error = null; this.renderTables(); }));
-                    } else if (f.exists === null) {
-                        const t = document.createElement('div'); t.textContent = 'Проверяем…'; t.style.color = '#777'; wrap.appendChild(t);
-                    } else if (f.exists === false && this.state.level !== 1) {
-                        const t = document.createElement('div'); t.textContent = 'Хранилище файлов ещё не создано. Его создаёт администратор.'; t.style.color = '#777'; wrap.appendChild(t);
-                    } else {
-                        const create = f.exists === false;
-                        const inp = document.createElement('input'); inp.type = 'password'; inp.id = 'files-pw'; inp.autocomplete = 'off';
-                        inp.placeholder = create ? 'Придумайте пароль файлов' : 'Пароль файлов';
-                        inp.style.cssText = 'padding:10px;border:1px solid #ccc;border-radius:6px;min-width:200px;';
-                        inp.onkeydown = ev => { if (ev.key === 'Enter') this.filesUnlock(inp.value, create); };
-                        wrap.appendChild(inp);
-                        wrap.appendChild(mkBtn(create ? 'Создать хранилище' : 'Открыть', 'btn-success', () => this.filesUnlock(inp.value, create), f.busy));
-                    }
-                    root.appendChild(wrap);
                 }
                 root.appendChild(note);
                 if (f.busy && !note.textContent) note.textContent = 'Подождите…';
@@ -3077,29 +3901,47 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                 return v >= 1 && v <= 4 ? v : 4;
             },
             _filesVisible() { const L = this.state.level; return L !== null && L <= this._filesLvl(); },
-            async setFilesLevel(v) {
-                const st = this.state; v = parseInt(v, 10);
-                if (st.level !== 1 || !(v >= 1 && v <= 4)) return;
-                const now = new Date().toISOString();
-                if (v === 4) {
-                    if (!st.tables.zsys_cfg) return;
-                    delete st.tables.zsys_cfg;
-                } else {
-                    let t = st.tables.zsys_cfg;
-                    if (!t) {
-                        t = { meta: { version: '1.0', title: '⚙️ Служебное', tab: '⚙️ Служебное (Zircon 1.5)', type: 'text', lvl: 4, pos: -2, sys: 'cfg', updated: now },
-                              columns: [{ id: 'col_1', width: 'wide' }],
-                              rows: [{ id: 'c_0', isDivider: false, collapsed: false, lvl: 4, cells: [{ text: 'Служебные настройки Zircon 1.5+. Не удаляйте эту вкладку.', bold: false, align: 'left', fontSize: 'normal', bgColor: 'none', link: null }] }] };
-                        Vault.assignOrder(t.rows, true);
-                        st.tables.zsys_cfg = t;
-                    }
-                    t.meta.filesLvl = v; t.meta.updated = now;
+            _filesCfg() {
+                const st = this.state;
+                let t = st.tables.zsys_cfg;
+                if (!t) {
+                    const now = new Date().toISOString();
+                    t = { meta: { version: '1.0', title: '⚙️ Служебное', tab: '⚙️ Служебное (Zircon 1.5)', type: 'text', lvl: 4, pos: -2, sys: 'cfg', updated: now },
+                          columns: [{ id: 'col_1', width: 'wide' }],
+                          rows: [{ id: 'c_0', isDivider: false, collapsed: false, lvl: 4, cells: [{ text: 'Служебные настройки Zircon 1.5+. Не удаляйте эту вкладку.', bold: false, align: 'left', fontSize: 'normal', bgColor: 'none', link: null }] }] };
+                    Vault.assignOrder(t.rows, true);
+                    st.tables.zsys_cfg = t;
                 }
+                return t;
+            },
+            async _filesCfgSave(msg) {
+                const st = this.state;
                 st.unsavedChanges.zsys_cfg = true;
                 this.updateUnsavedIndicator(); this.renderTables();
-                if (!CONFIG.GITHUB.enabled) { this.showToast('Нужна строка подключения — тогда настройка уйдёт в облако', 'warning'); return; }
+                if (!CONFIG.GITHUB.enabled) { this.showToast('Нужна строка подключения — тогда настройка уйдёт в облако', 'warning'); return false; }
                 await this.saveToCloud();
-                if (!st.unsavedChanges.zsys_cfg) this.showToast('Вкладку «Файлы» видят: ' + LVL_TXT[v].slice(4), 'success');
+                if (st.unsavedChanges.zsys_cfg) return false;
+                this.showToast(msg, 'success');
+                return true;
+            },
+            async setFilesLevel(v) {
+                const st = this.state; v = parseInt(v, 10);
+                if (st.level !== 1 || !(v >= 1 && v <= 4) || v === this._filesLvl()) return;
+                const t = this._filesCfg();
+                t.meta.filesLvl = v; t.meta.updated = new Date().toISOString();
+                if (await this._filesCfgSave('Список файлов видят: ' + LVL_TXT[v].slice(4))) {
+                    const f = st.files; f.busy = true; this.renderTables();
+                    await this._filesRekey(st.keys);
+                    f.busy = false; f.loaded = false; this.renderTables();
+                }
+            },
+            async setFilesSendLevel(v) {
+                const st = this.state; v = parseInt(v, 10);
+                if (st.level !== 1 || !(v >= 1 && v <= 4)) return;
+                const t = this._filesCfg();
+                t.meta.filesSend = v; t.meta.updated = new Date().toISOString();
+                if (v > this._filesLvl()) this.showToast('Отправлять могут только те, кто видит список', 'warning');
+                await this._filesCfgSave('Отправляют файлы: ' + LVL_TXT[this._filesSendLvl()].slice(4));
             },
 
             // ==================== РОЛИ И ИНТЕРФЕЙС ====================
@@ -3136,6 +3978,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
             updateTabsVisibility() {
                 const bar = document.querySelector('.tabs-container');
                 if (!bar) return;
+                this._restoreLastTab();
                 const ids = this._tabOrder(), fv = this._filesVisible();
                 if ((this.state.activeTab === 'files' && !fv) || (this.state.activeTab !== 'files' && !ids.includes(this.state.activeTab))) this.state.activeTab = ids[0] || (fv ? 'files' : 'section_a');
                 bar.textContent = '';
@@ -3475,6 +4318,8 @@ saveToLocalStorage(section, data) {
             _renderUpdRow() {
                 const row = document.getElementById('zupd-row'); if (!row) return;
                 row.style.display = this.state.level === 1 ? '' : 'none';
+                const er = document.getElementById('zelog-row');
+                if (er) { er.style.display = this.state.level === 1 ? '' : 'none'; const cb = document.getElementById('zelog-on'); if (cb) cb.checked = this._editLogOn(); }
                 const v = this._updReq();
                 document.getElementById('zupd-status').textContent = 'Эта программа: ' + CONFIG.APP_VER + ' · ' + (v ? 'требуется у всех: ' + v + ' и новее' : 'требования нет');
                 document.getElementById('zupd-off').style.display = v ? '' : 'none';
@@ -4775,6 +5620,7 @@ saveToLocalStorage(section, data) {
                 }
                 const wasRekey = !!this.state.rekey;
                 this._lastMerge = null;
+                try { this._pendingEdit = this._editEntry(); } catch (e) { this._pendingEdit = null; }
                 try {
                     let res = await this._putFile();
                     if (res === 'conflict') {
@@ -4817,6 +5663,8 @@ saveToLocalStorage(section, data) {
                         else if (parts[k] && Object.keys(parts[k].tabs).length) fileObj.parts[k] = await Vault.sealPart(k, st.keys[k], parts[k]);
                     }
                 }
+                await this._editLogWrite(fileObj, st.vault.file, rk);
+                const annSent = await this._annWrite(fileObj, st.vault.file, rk);
                 const text = JSON.stringify(fileObj);
                 const body = { message: `Update - ${new Date().toISOString()}`, content: this.b64EncodeUnicode(text), branch: branch };
                 if (st.vault.sha) body.sha = st.vault.sha;
@@ -4830,13 +5678,17 @@ saveToLocalStorage(section, data) {
                     st.vault.file = fileObj; st.vault.sha = data.content.sha;
                     if (rk) {
                         const keys = {}; for (let k = 1; k <= 4; k++) keys[k] = rk.keysRaw[k - 1];
+                        const oldKeys = st.keys;
                         st.keys = keys; st.rekey = null;
+                        if (oldKeys) this._filesRekey(oldKeys);
                     }
                     const base = {};
                     Object.keys(st.keys).forEach(k => { base[k] = JSON.stringify(fileObj.parts[k] || null); });
                     st.vault.baseParts = base;
                     st.baseTables = JSON.parse(JSON.stringify(tables));
                     st.unsavedChanges = {};
+                    this._pendingEdit = null;
+                    this._annDone(annSent);
                     this.updateUnsavedIndicator();
                     this._cacheSave({ text: text, sha: data.content.sha });
                     return 'ok';
