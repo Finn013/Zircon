@@ -372,6 +372,24 @@
         .data-table th.zsep, .data-table td.zsep { border-right: var(--zsep, 2px) solid currentColor !important; }
         /* 1.4: свёртка столбцов, шапка, закрепление, поиск */
         #context-menu { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; overscroll-behavior: contain; }
+        /* 1.11: подменю раскрываются внутри меню (прокрутка меню обрезала выпадающие вбок) */
+        #context-menu .context-submenu { flex-wrap: wrap; }
+        #context-menu .context-submenu-content { display: none; position: static; flex-basis: 100%; min-width: 0; margin: 6px -15px -10px; border: none; border-top: 1px solid #dee2e6; border-radius: 0; box-shadow: none; background: rgba(0,0,0,0.03); cursor: default; }
+        #context-menu .context-submenu:hover .context-submenu-content { display: none; }
+        #context-menu .context-submenu.zopen .context-submenu-content { display: block; }
+        #context-menu .context-submenu-content .context-menu-item { padding-left: 34px; }
+        #context-menu .context-submenu.zopen > .zsub-arrow { transform: rotate(90deg); }
+        /* 1.11: перетаскивание вкладок, тёмная тема, блоки файлов */
+        .zdrag-tab { touch-action: pan-y; cursor: grab; }
+        .zdrag-tab.zdragging { opacity: .45; cursor: grabbing; }
+        .zdrag-tab.zdrop-l { box-shadow: inset 4px 0 0 var(--accent, #3b82f6); }
+        .zdrag-tab.zdrop-r { box-shadow: inset -4px 0 0 var(--accent, #3b82f6); }
+        html.zdark { filter: invert(0.9) hue-rotate(180deg); background: #fff; }
+        html.zdark img, html.zdark video, html.zdark canvas, html.zdark iframe { filter: invert(1) hue-rotate(180deg); }
+        .zfblk { border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 12px; margin: 10px 0; }
+        .zfblk-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 600; padding-bottom: 4px; }
+        .zfblk-head select, .zfblk-new select { padding: 4px; border: 1px solid #ccc; border-radius: 6px; }
+        .zsub-arrow { display: inline-block; transition: transform .15s; margin-left: auto; }
         .data-table th.zfold, .data-table td.zfold { width: 18px !important; min-width: 18px !important; max-width: 18px !important; padding: 0 !important; overflow: hidden; cursor: pointer; color: transparent !important; font-size: 0 !important; background: repeating-linear-gradient(45deg, #eef1f4 0 4px, #dde2e7 4px 8px) !important; }
         .data-table th.zfold::after { content: '›'; font-size: 15px; color: #444; display: block; text-align: center; font-weight: 700; }
         .data-table th.zfold > * { display: none; }
@@ -573,6 +591,11 @@
         .divider-title {
             flex-grow: 1;
         }
+        .data-table td.divider-cell { white-space: normal; }
+        .divider-content { position: sticky; left: 8px; width: max-content; max-width: calc(100vw - 60px); }
+        .data-table td.zstick.bg-none, .data-table td.zstick:not([class*="bg-"]) { background-color: #fff; }
+        .data-table .zstick { box-shadow: inset 0 calc(-1 * var(--zbw, 1px)) 0 var(--zgc, #dee2e6) !important; }
+        .data-table .zstick.zstick-edge { box-shadow: inset calc(-1 * var(--zstb, 2px)) 0 0 var(--zstbc, #6b7280), inset 0 calc(-1 * var(--zbw, 1px)) 0 var(--zgc, #dee2e6) !important; }
 
         .divider-title:focus {
             outline: 1px dashed var(--accent);
@@ -1130,7 +1153,12 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
             <div class="zset-tabs" id="zset-tabs"></div>
             <div class="modal-body zset-body">
                 <div class="zset-pane" data-p="sync">
-                <p style="font-size:13px;color:#666;margin-bottom:8px;">Вставьте строку от администратора:<br><code>владелец/репозиторий;файл.json;токен</code><br><span style="font-size:12px;">(4-е поле — ветка, необязательно)</span></p>
+                <p style="font-size:13px;color:#666;margin-bottom:8px;">Вставьте строку от администратора:<br><code>владелец/репозиторий;файл.json;токен</code> (GitHub) или <code>zg;…</code> (Google Диск)</p>
+                <div id="gconn-row" style="margin-bottom:10px;"><button type="button" class="btn btn-secondary" id="gconn-btn" onclick="app.gConnect()">🟢 Подключить Google Диск</button>
+                <div id="gconn-out" style="display:none;margin-top:8px;padding:8px;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:6px;font-size:12px;">
+                    <div style="margin-bottom:4px;">Строка Google Диска — вставьте её на других устройствах (уровням 3–4 вход в Google не нужен):</div>
+                    <div style="display:flex;gap:6px;"><input type="text" id="gconn-str" readonly style="flex:1;min-width:0;padding:6px;border:1px solid #ccc;border-radius:6px;font-size:12px;" onclick="this.select()"><button type="button" class="btn btn-secondary" onclick="app._gCopy()">📋</button></div>
+                </div></div>
                 <input type="password" id="settings-input" placeholder="Строка подключения" autocomplete="off" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box;" onkeydown="if(event.key==='Enter'){event.preventDefault();app.saveSettings();}">
                 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
                     <button class="btn btn-success" id="conn-save-btn" onclick="app.saveSettings()">💾 Сохранить строку</button>
@@ -1153,6 +1181,10 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                     <input type="range" id="zscale" min="100" max="300" step="10" value="100" oninput="app.setTextScale(this.value)" style="width:100%;margin-top:6px;">
                     <div style="display:flex;justify-content:space-between;font-size:12px;color:#888;"><span>обычный</span><span>огромный</span></div>
                     <div style="font-size:12px;color:#888;margin-top:4px;">Настройка этого устройства. Увеличивает вкладки с таблицами и текстом.</div>
+                </div>
+                <div style="margin-top:14px;padding-top:12px;border-top:1px solid #eee;">
+                    <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;"><input type="checkbox" id="zdark-chk" onchange="app.setDark(this.checked)"> 🌙 Тёмная тема</label>
+                    <div style="font-size:12px;color:#888;margin-top:4px;">Настройка этого устройства.</div>
                 </div>
                 <div id="zupd-row" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid #eee;">
                     <div style="font-size:14px;margin-bottom:6px;">🔔 Обновление программы у всех</div>
@@ -1184,6 +1216,8 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
 <p>Уровень можно поставить на блок целиком (таблицу или текст), на строку и на столбец. Чего уровень не видит, у него просто нет на устройстве: данные каждого уровня зашифрованы своим ключом.</p>
 <h4>Подключение</h4>
 <p>Во вкладке «🔄 Синхронизация» вставьте строку от администратора: <code>владелец/репозиторий;файл.json;токен</code> и нажмите «💾 Сохранить строку». Строка хранится только на этом устройстве.</p>
+<p><b>Google Диск</b> вместо GitHub: уровень 1 или 2 нажимает «🟢 Подключить Google Диск» и разрешает доступ (Zircon видит на Диске только свою папку «Zircon»). Окно входа Google открывается только на странице <a href="https://finn013.github.io/Zircon/" target="_blank" rel="noopener noreferrer">finn013.github.io/Zircon</a>: в приложении для Android и в программе для ПК кнопка откроет эту страницу в браузере — подключите там, нажмите 📋 и вставьте строку <code>zg;…</code> в приложении. Эту же строку передайте уровням 3–4: им входить в Google не нужно.</p>
+<p>Если уже подключён GitHub, а вы вставили строку Диска (или наоборот), Zircon предложит «📦 Перенести базу»: таблицы и файлы копируются в новое место, на GitHub ничего не удаляется — устройства со старой строкой продолжают работать с ним. История версий на Диске — сохранения примерно за 30 дней (ограничение Google).</p>
 <h4>Редактирование</h4>
 <ul>
 <li>Переключатель «✏️ Редактирование» в шапке включает правку (уровни 1–2). Выключенный — режим просмотра, случайно ничего не изменить.</li>
@@ -1211,7 +1245,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
 <p>Кнопка 🔍 справа в строке вкладок (уровни 1–2). Enter — следующее совпадение, ⬆️⬇️ — по совпадениям, воронка — показать только строки с совпадениями, 🗂️ — искать по всем вкладкам, Esc — закрыть.</p>
 <h4>Файлы</h4>
 <p>Вкладка «📁 Файлы» передаёт файлы через GitHub в зашифрованном виде. Перетащите файлы (можно сразу несколько), укажите, от кого, и задайте пароль — получится одна отправка со своим паролем. Список отправок видят все, кому открыта вкладка; расшифровать может только тот, кто знает пароль этой отправки. Кнопка «⬇️ .hvx» скачивает файл без расшифровки — его открывает и программа Hypervault тем же паролем. Кто видит список и кто может отправлять, выбирает супер-админ прямо во вкладке. Удалить отправку могут уровни 1–2 и сам отправитель со своего устройства.</p>
-<p>Файлы хранятся в отдельной ветке <code>zircon-files</code> того же репозитория (таблицы её не касаются); после удаления история этой ветки автоматически сжимается до одного коммита, чтобы удалённые файлы не оставались на GitHub. За одну отправку — не больше 50 МБ.</p>
+<p>Файлы хранятся в отдельной ветке <code>zircon-files</code> того же репозитория (на Google Диске — в той же папке «Zircon», удалённые файлы удаляются с Диска полностью) (таблицы её не касаются); после удаления история этой ветки автоматически сжимается до одного коммита, чтобы удалённые файлы не оставались на GitHub. За одну отправку — не больше 50 МБ.</p>
 <p>Для больших файлов есть режим «🔗 Ссылка»: вставьте ссылку на Google Диск (или другую), укажите, от кого, и подпись. Ссылку Диска программа превращает в прямое скачивание, кнопка «⬇️ Скачать» открывает её в браузере. Файл на Диске должен быть открыт по ссылке; очень большие файлы Google может показать с предупреждением о проверке на вирусы. Для приватности сначала зашифруйте файл (.hvx, например в Hypervault) и кладите на Диск его — а скачанный .hvx откройте кнопкой «📂 Открыть .hvx с устройства» и паролем.</p>
 <h4>История версий</h4>
 <p>Вкладка «🕘 История» в настройках (уровни 1–2): последние 20 сохранений. «Загрузить» подставляет версию в редактор; чтобы оставить её, нажмите «Сохранить».</p>
@@ -1248,16 +1282,18 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
         const CONFIG = {
             // Коды доступа (в продакшене можно использовать хеши)
             APP_NAME: 'Zircon',
-            APP_VER: '1.10',
+            APP_VER: '1.11',
             RELEASES_URL: 'https://github.com/Finn013/Zircon/releases/latest',
             PAGES_URL: 'https://finn013.github.io/Zircon/',
+            ZSYNC: 'zsync.finn013.workers.dev',   // 1.11: воркер Google Диска (строка zg;хост;id;файл.json)
+            GCLIENT: '436306023560-bls1211sioul87tts0e0duvqbjbe115j.apps.googleusercontent.com',
             LEVEL_COLORS: true,   // цвет интерфейса зависит от уровня (запоминается на устройстве)
             IDLE_MINUTES: (() => { try { const v = localStorage.getItem('zircon_idle_min'); return v === null ? 15 : (+v || 0); } catch (e) { return 15; } })(),   // автовыход при бездействии, минут (0 — выключено); меняется в ⚙️   // название приложения (заголовок вкладки и экран входа)
 
             // Настройки GitHub
             GITHUB: {
                 // Заполняется из «Настроек подключения» (строка: репозиторий;файл.json;токен)
-                enabled: false, repo: '', branch: 'main', token: '', file: ''
+                enabled: false, repo: '', branch: 'main', token: '', file: '', g: null   // g: { host } для Google Диска
             },
 
             // Палитра цветов
@@ -1876,6 +1912,14 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
             _connKey: 'uhabr2_conn',
             parseConn(str) {
                 const p = String(str || '').trim().split(';').map(s => s.trim());
+                if (p[0] === 'zg') {   // 1.11: Google Диск — zg;хост воркера;id;файл.json
+                    if (p.length !== 4) return { error: 'Строка Google Диска: zg;хост;id;файл.json' };
+                    const [, host, id, file] = p;
+                    if (!/^[a-z0-9.-]+(:\d+)?$/i.test(host)) return { error: 'Неверный адрес сервера в строке Google Диска' };
+                    if (!/^[A-Za-z0-9_-]{20,128}$/.test(id)) return { error: 'Неверный ключ в строке Google Диска' };
+                    if (!/^[\w.\-\/]+\.json$/.test(file)) return { error: 'Имя файла должно заканчиваться на .json' };
+                    return { g: true, host, repo: 'zg/' + id.slice(0, 6), file, token: id, branch: 'main' };
+                }
                 if (p.length < 3 || p.length > 4) return { error: 'Нужны 3 части через «;»: репозиторий;файл.json;токен' };
                 const [repo, file, token, branch] = p;
                 if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return { error: 'Репозиторий должен быть вида владелец/репозиторий' };
@@ -1883,7 +1927,9 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                 if (token.length < 10) return { error: 'Токен слишком короткий' };
                 return { repo, file, token, branch: branch || 'main' };
             },
-            _applyConn(c) { Object.assign(CONFIG.GITHUB, { enabled: true, repo: c.repo, file: c.file, token: c.token, branch: c.branch }); },
+            _applyConn(c) { Object.assign(CONFIG.GITHUB, { enabled: true, repo: c.repo, file: c.file, token: c.token, branch: c.branch, g: c.g ? { host: c.host } : null }); },
+            _isG() { return !!CONFIG.GITHUB.g; },
+            _ghBase() { return CONFIG.GITHUB.g ? 'https://' + CONFIG.GITHUB.g.host : 'https://api.github.com'; },
             loadSettings() {
                 try {
                     const s = localStorage.getItem(this._connKey);
@@ -1891,6 +1937,14 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                 } catch (e) {}
             },
             _textScale() { let v = 100; try { v = parseInt(localStorage.getItem('zircon_text_scale'), 10) || 100; } catch (e) {} return Math.min(300, Math.max(100, v)); },
+            _dark() { try { return localStorage.getItem('zircon_dark') === '1'; } catch (e) { return false; } },
+            setDark(on, quiet) {
+                on = !!on;
+                if (!quiet) { try { localStorage.setItem('zircon_dark', on ? '1' : '0'); } catch (e) {} }
+                document.documentElement.classList.toggle('zdark', on);
+                const c = document.getElementById('zdark-chk'); if (c) c.checked = on;
+                const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', on ? '#1f2937' : '#374151');
+            },
             setTextScale(v, quiet) {
                 v = Math.min(300, Math.max(100, parseInt(v, 10) || 100));
                 if (!quiet) { try { localStorage.setItem('zircon_text_scale', String(v)); } catch (e) {} }
@@ -1916,7 +1970,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                 document.getElementById('settings-input').value = '';
                 this._renderSettingsStatus();
                 this._syncIdleSelect();
-                this.setTextScale(this._textScale(), true);
+                this.setTextScale(this._textScale(), true); this.setDark(this._dark(), true);
                 this._renderUpdRow();
                 document.getElementById('settings-modal').classList.add('show');
                 this._setPane(tab, arg);
@@ -1933,19 +1987,131 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
             closeSettings() { document.getElementById('settings-modal').classList.remove('show'); },
             _renderSettingsStatus() {
                 const g = CONFIG.GITHUB;
-                document.getElementById('settings-status').textContent = g.enabled
-                    ? `✅ Подключено: ${g.repo} · ${g.file} · ветка ${g.branch} · токен …${g.token.slice(-4)}`
-                    : 'Подключение не настроено';
+                document.getElementById('settings-status').textContent = !g.enabled ? 'Подключение не настроено'
+                    : g.g ? `✅ Подключено: Google Диск · ${g.file}`
+                    : `✅ Подключено: ${g.repo} · ${g.file} · ветка ${g.branch} · токен …${g.token.slice(-4)}`;
+                const gb = document.getElementById('gconn-row');   // подключать Google — уровни 1–2 или до входа
+                if (gb) gb.style.display = (this.state.level === null || this.state.level <= 2) ? '' : 'none';
+                if (gb && gb.style.display === '') this._gPrepare();
             },
-            async saveSettings() {
-                const str = document.getElementById('settings-input').value;
+            // ---------- 1.11: Google Диск ----------
+            _gHere() { return location.origin === 'https://finn013.github.io'; },
+            _gPrepare() {   // скрипт входа Google грузим заранее, чтобы окно открылось прямо по нажатию
+                if (!this._gHere() || (window.google && google.accounts && google.accounts.oauth2) || this._gsiTag) return;
+                const t = this._gsiTag = document.createElement('script'); t.src = 'https://accounts.google.com/gsi/client'; t.async = true;
+                t.onerror = () => { this._gsiTag = null; t.remove(); };
+                document.head.appendChild(t);
+            },
+            gConnect() {
+                if (!this._gHere()) {   // APK / программа для ПК / файл: вход Google работает только на странице Zircon
+                    this._openExternal(CONFIG.PAGES_URL + '#gconnect');
+                    this.showToast('В браузере нажмите «Подключить Google Диск», скопируйте строку и вставьте её сюда', 'info');
+                    return;
+                }
+                if (!(window.google && google.accounts && google.accounts.oauth2)) { this._gPrepare(); this.showToast('Загружаю вход Google… нажмите ещё раз', 'info'); return; }
+                const file = CONFIG.GITHUB.enabled ? CONFIG.GITHUB.file : 'zircon.json';
+                google.accounts.oauth2.initCodeClient({
+                    client_id: CONFIG.GCLIENT, scope: 'https://www.googleapis.com/auth/drive.file', ux_mode: 'popup', select_account: true,
+                    callback: r => this._gOnCode(r, file),
+                    error_callback: e => this.showToast('Вход в Google не завершён' + (e && e.type ? ' (' + e.type + ')' : ''), 'warning')
+                }).requestCode();
+            },
+            async _gOnCode(r, file) {
+                if (!r || r.error || !r.code) { this.showToast('Google не дал доступ' + (r && r.error ? ' (' + r.error + ')' : ''), 'warning'); return; }
+                const st = document.getElementById('settings-status'); st.textContent = 'Подключаю Google Диск…';
+                try {
+                    const resp = await fetch('https://' + CONFIG.ZSYNC + '/connect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: r.code, file: file }) });
+                    const d = await resp.json().catch(() => ({}));
+                    if (resp.status === 409 && d.retry) { this._renderSettingsStatus(); this.showToast('Google просит подтвердить доступ ещё раз — нажмите «Подключить Google Диск» снова', 'warning'); return; }
+                    if (!resp.ok || !d.conn) throw new Error(d.message || 'HTTP ' + resp.status);
+                    this._gShowConn(d.conn);
+                    await this.saveSettings(d.conn);
+                } catch (e) { this._renderSettingsStatus(); this.showToast('Не удалось подключить Google Диск (' + e.message + ')', 'error'); }
+            },
+            _gShowConn(str) {
+                const box = document.getElementById('gconn-out'), inp = document.getElementById('gconn-str');
+                if (!box || !inp) return; inp.value = str; box.style.display = '';
+            },
+            async _gCopy() {
+                const inp = document.getElementById('gconn-str'); if (!inp || !inp.value) return;
+                try { await navigator.clipboard.writeText(inp.value); } catch (e) { inp.select(); try { document.execCommand('copy'); } catch (e2) {} }
+                this.showToast('Строка скопирована', 'success');
+            },
+            _connName(c) { return c.g ? 'Google Диск' : 'GitHub (' + c.repo + ')'; },
+            // Временно работать с другим подключением (для переноса базы)
+            async _withConn(c, fn) {
+                const save = Object.assign({}, CONFIG.GITHUB), fb = this._fbReady;
+                this._applyConn(c); this._fbReady = null;
+                try { return await fn(); } finally { Object.assign(CONFIG.GITHUB, save); this._fbReady = fb; }
+            },
+            _choiceDialog(text, btns) {
+                return new Promise(res => {
+                    const ov = document.createElement('div'); ov.id = 'zchoice';
+                    ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100000;display:flex;align-items:center;justify-content:center;padding:12px;';
+                    const box = document.createElement('div'); box.style.cssText = 'background:#fff;border-radius:10px;padding:16px;max-width:420px;width:100%;font-size:14px;color:#222;';
+                    const p = document.createElement('div'); p.style.cssText = 'margin-bottom:12px;white-space:pre-line;'; p.textContent = text; box.appendChild(p);
+                    const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;';
+                    const done = v => { ov.remove(); res(v); };
+                    btns.forEach(([v, label, color]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.dataset.v = v; b.textContent = label; b.style.cssText = `background:${color};color:#fff;border:0;`; b.onclick = () => done(v); row.appendChild(b); });
+                    box.appendChild(row); ov.appendChild(box); ov.onclick = e => { if (e.target === ov) done(null); };
+                    document.body.appendChild(ov);
+                });
+            },
+            // Перенос: основной файл и файлы вкладки «📁» (ветка zircon-files). Копируются как есть, зашифрованными; в старом месте ничего не удаляется
+            async _migrateBase(from, to, prog) {
+                prog = prog || (() => {});
+                const FB = this._filesBranch(), sb = from.file.replace(/\.json$/i, ''), db = to.file.replace(/\.json$/i, '');
+                prog('Перенос: читаю базу…');
+                const main = await this._withConn(from, () => this._ghGet(from.file));
+                if (!main) throw new Error('в текущем облаке базы нет');
+                const tgt = await this._withConn(to, () => this._ghGet(to.file));
+                if (tgt && !await this._confirmDialog(`В новом месте уже есть база «${to.file}». Заменить её текущей?`, 'Заменить', '#dc3545')) return false;
+                prog('Перенос: записываю базу…');
+                await this._withConn(to, () => this._ghPut(to.file, main.bytes, tgt && tgt.sha, 'Zircon: перенос базы'));
+                const src = await this._withConn(from, () => this._ghList(sb + '_files', FB));
+                const have = new Set((await this._withConn(to, () => this._ghList(db + '_files', FB))).map(x => x.name));
+                const isL = n => n === 'list.json' || /^b_[0-9a-f]+\.json$/.test(n);
+                const todo = src.filter(f => /\.hvx$/.test(f.name) || isL(f.name));
+                let n = 0;
+                for (const f of todo) {
+                    prog(`Перенос файлов: ${++n}/${todo.length}`);
+                    if (!isL(f.name) && have.has(f.name)) continue;   // .hvx с тем же id не меняются
+                    const g = await this._withConn(from, () => this._ghGet(sb + '_files/' + f.name, FB));
+                    if (!g) continue;
+                    await this._withConn(to, async () => {
+                        const dst = db + '_files/' + f.name;
+                        if (isL(f.name)) { const ex = have.has(f.name) ? await this._ghGet(dst, FB) : null; await this._fbPut(dst, g.bytes, ex && ex.sha, 'files: list'); }
+                        else await this._fbPutBlob(dst, g.bytes, 'files: add');
+                    });
+                }
+                return { files: todo.length };
+            },
+            async saveSettings(given) {
+                const str = typeof given === 'string' ? given : document.getElementById('settings-input').value;
                 const c = this.parseConn(str);
                 if (!str.trim()) { this.showToast('Вставьте строку подключения', 'warning'); return; }
                 if (c.error) { this.showToast(c.error, 'error'); return; }
+                // 1.11: смена GitHub ↔ Google Диск — предложить перенести базу
+                let prev = null; try { prev = CONFIG.GITHUB.enabled ? this.parseConn(localStorage.getItem(this._connKey) || '') : null; } catch (e) {}
+                if (prev && !prev.error && !!prev.g !== !!c.g) {
+                    const ch = await this._choiceDialog(`Сейчас подключено: ${this._connName(prev)}.\nНовая строка: ${this._connName(c)}.\n\n«Перенести базу» скопирует таблицы и файлы в новое место и переключит это устройство. В старом месте всё останется — устройства со старой строкой продолжат работать с ним.`,
+                        [['move', '📦 Перенести базу', '#16a34a'], ['switch', 'Только переключить', '#6b7280'], ['cancel', 'Отмена', '#9ca3af']]);
+                    if (!ch || ch === 'cancel') return;
+                    if (ch === 'move') {
+                        if (this.state.currentMode && this.hasUnsavedChanges()) { this.showToast('Сначала сохраните изменения', 'warning'); return; }
+                        const stEl = document.getElementById('settings-status');
+                        try {
+                            const res = await this._migrateBase(prev, c, t => { stEl.textContent = t; });
+                            if (res === false) { this._renderSettingsStatus(); return; }
+                            this.showToast(`База перенесена (${this._connName(c)})`, 'success');
+                        } catch (e) { this._renderSettingsStatus(); this.showToast('Перенос не удался: ' + e.message, 'error'); return; }
+                    }
+                }
                 try { localStorage.setItem(this._connKey, str.trim()); }
                 catch (e) { this.showToast('Не удалось сохранить настройки на устройстве', 'error'); return; }
                 this._applyConn(c);
-                this.state.githubSHA.file = null;
+                this.state.githubSHA.file = null; this._fbReady = null;
+                if (this.state.files && this._newFilesState) this.state.files = this._newFilesState();
                 document.getElementById('settings-input').value = '';
                 this._renderSettingsStatus();
                 this.showToast('Строка подключения сохранена', 'success');
@@ -1953,7 +2119,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
             },
             clearSettings() {
                 try { localStorage.removeItem(this._connKey); } catch (e) {}
-                Object.assign(CONFIG.GITHUB, { enabled: false, repo: '', file: '', token: '', branch: 'main' });
+                Object.assign(CONFIG.GITHUB, { enabled: false, repo: '', file: '', token: '', branch: 'main', g: null });
                 this.state.githubSHA.file = null;
                 this._renderSettingsStatus();
                 this.showToast('Подключение удалено с этого устройства', 'info');
@@ -1967,7 +2133,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                 list.textContent = 'Загрузка…';
                 try {
                     const { repo, branch, file } = CONFIG.GITHUB;
-                    const url = `https://api.github.com/repos/${repo}/commits?path=${encodeURIComponent(file)}&sha=${encodeURIComponent(branch)}&per_page=20`;
+                    const url = `${this._ghBase()}/repos/${repo}/commits?path=${encodeURIComponent(file)}&sha=${encodeURIComponent(branch)}&per_page=20`;
                     const r = await fetch(url, { headers: { 'Authorization': `token ${this.getGitHubToken()}`, 'Accept': 'application/vnd.github+json' }, cache: 'no-store' });
                     if (!r.ok) throw new Error('HTTP ' + r.status);
                     const commits = await r.json();
@@ -2108,7 +2274,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
 
             // ==================== ИНИЦИАЛИЗАЦИЯ ====================
             init() {
-                this.setTextScale(this._textScale(), true);
+                this.setTextScale(this._textScale(), true); this.setDark(this._dark(), true);
                 console.log('🚀 Инициализация приложения...');
                 
                 // Обработчик Enter на экране входа
@@ -2154,6 +2320,13 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
 
                 // Обработчик для закрытия контекстного меню при клике вне его
                 document.addEventListener('click', (e) => {
+                    const zsub = e.target.closest('#context-menu .context-submenu');
+                    if (zsub && !e.target.closest('.context-submenu-content')) {
+                        const was = zsub.classList.contains('zopen');
+                        zsub.parentNode.querySelectorAll(':scope > .context-submenu.zopen').forEach(n => n.classList.remove('zopen'));
+                        if (!was) { zsub.classList.add('zopen'); const c = zsub.querySelector('.context-submenu-content'); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'nearest' }); }
+                        return;
+                    }
                     if (!e.target.closest('.context-menu')) {
                         this.closeContextMenu();
                     }
@@ -2331,7 +2504,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                         if (ap.ann.length) obj.ann = ap.ann; else delete obj.ann;
                         if (ap.annr.length) obj.annr = ap.annr; else delete obj.annr;
                         const text = JSON.stringify(obj);
-                        const resp = await fetch(`https://api.github.com/repos/${repo}/contents/${encodeURI(file)}`, {
+                        const resp = await fetch(`${this._ghBase()}/repos/${repo}/contents/${encodeURI(file)}`, {
                             method: 'PUT', headers: { 'Authorization': `token ${this.getGitHubToken()}`, 'Content-Type': 'application/json' },
                             body: JSON.stringify({ message: `Announcements - ${new Date().toISOString()}`, content: this.b64EncodeUnicode(text), branch: branch, sha: r.sha })
                         });
@@ -3205,7 +3378,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
 
             // ==================== GITHUB: ПРОИЗВОЛЬНЫЕ ФАЙЛЫ ====================
             _basePath() { return CONFIG.GITHUB.file.replace(/\.json$/i, ''); },
-            _ghUrl(path) { return `https://api.github.com/repos/${CONFIG.GITHUB.repo}/contents/${path.split('/').map(encodeURIComponent).join('/')}`; },
+            _ghUrl(path) { return `${this._ghBase()}/repos/${CONFIG.GITHUB.repo}/contents/${path.split('/').map(encodeURIComponent).join('/')}`; },
             _ghHeaders(extra) { return Object.assign({ 'Authorization': `token ${this.getGitHubToken()}`, 'Accept': 'application/vnd.github+json' }, extra || {}); },
             _b64ToBytes(s) { const bin = atob(String(s).replace(/\s+/g, '')), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; },
             _bytesToB64(u) { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); },
@@ -3224,7 +3397,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                 const bl = await this._ghApi('GET', 'git/blobs/' + d.sha);
                 return { bytes: this._b64ToBytes(bl.content || ''), sha: d.sha };
             },
-            _ghRepoUrl(p) { return `https://api.github.com/repos/${CONFIG.GITHUB.repo}/${p}`; },
+            _ghRepoUrl(p) { return `${this._ghBase()}/repos/${CONFIG.GITHUB.repo}/${p}`; },
             async _ghApi(method, p, body) {   // git data API и прочие JSON-запросы
                 const o = { method: method, headers: this._ghHeaders(body ? { 'Content-Type': 'application/json' } : {}), cache: 'no-store' };
                 if (body) o.body = JSON.stringify(body);
@@ -3233,6 +3406,12 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                 return r.status === 204 ? null : r.json();
             },
             async _ghPut(path, bytes, sha, message, br) {   // → sha нового содержимого
+                if (this._isG()) {
+                    const q = new URLSearchParams({ branch: br || CONFIG.GITHUB.branch, message: message || '' }); if (sha) q.set('sha', sha);
+                    const rg = await fetch(this._ghUrl(path) + '?' + q, { method: 'PUT', headers: this._ghHeaders({ 'Content-Type': 'application/octet-stream' }), body: bytes });
+                    if (!rg.ok) throw this._httpErr(rg);
+                    return (await rg.json()).content.sha;
+                }
                 const body = { message: message, content: this._bytesToB64(bytes), branch: br || CONFIG.GITHUB.branch };
                 if (sha) body.sha = sha;
                 const r = await fetch(this._ghUrl(path), { method: 'PUT', headers: this._ghHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(body) });
@@ -3244,8 +3423,8 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                 const r = await fetch(this._ghUrl(path), { method: 'DELETE', headers: this._ghHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ message: message, sha: sha, branch: br || CONFIG.GITHUB.branch }) });
                 if (!r.ok && r.status !== 404) throw this._httpErr(r);
             },
-            async _ghList(dir) {   // → [{ name, sha }]
-                const r = await fetch(this._ghUrl(dir) + `?ref=${encodeURIComponent(CONFIG.GITHUB.branch)}`, { headers: this._ghHeaders(), cache: 'no-store' });
+            async _ghList(dir, ref) {   // → [{ name, sha }]
+                const r = await fetch(this._ghUrl(dir) + `?ref=${encodeURIComponent(ref || CONFIG.GITHUB.branch)}`, { headers: this._ghHeaders(), cache: 'no-store' });
                 if (r.status === 404) return [];
                 if (!r.ok) throw this._httpErr(r);
                 const d = await r.json();
@@ -3459,8 +3638,23 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
             // ==================== ВКЛАДКА «ФАЙЛЫ» (шифрованные файлы, формат Hypervault) ====================
             // 1.8: список отправок шифруется ключом уровня просмотра (виден всем, кто вошёл и видит вкладку);
             // каждая отправка — один .hvx (формат Hypervault) со своим паролем, который задаёт отправитель.
-            _newFilesState() { return { list: null, sha: null, busy: false, loaded: false, loading: false, error: null, queue: [], form: null, open: null }; },
-            _filesListPath() { return this._basePath() + '_files/list.json'; },
+            _newFilesState() { return { list: null, sha: null, busy: false, loaded: false, loading: false, error: null, queue: [], form: null, open: null, blk: {}, newBlk: null, edBlk: null }; },
+            _filesListPath(bid) { return this._basePath() + '_files/' + (bid ? 'b_' + bid : 'list') + '.json'; },
+            // 1.11: блоки — отдельные списки, каждый шифруется ключом своего уровня (не видящие уровни не могут их прочитать).
+            // В служебной секции хранится только id и уровень блока; название — внутри зашифрованного списка блока.
+            _fbDefs() {
+                const t = this.state.tables.zsys_cfg, a = t && t.meta && Array.isArray(t.meta.filesBlocks) ? t.meta.filesBlocks : [];
+                return a.filter(b => b && /^[0-9a-f]{6,16}$/.test(b.id) && b.lvl >= 1 && b.lvl <= 4);
+            },
+            _fbDef(bid) { return this._fbDefs().find(b => b.id === bid) || null; },
+            _fbVisible() { const k = this.state.keys || {}; return this._fbDefs().filter(b => !!k[b.lvl]); },
+            _fbCanManage() { const L = this.state.level; return L !== null && L <= 2; },
+            _filesFind(id) {
+                const f = this.state.files;
+                let it = (f.list || []).find(x => x.id === id); if (it) return { it: it, bid: '' };
+                for (const bid of Object.keys(f.blk || {})) { it = ((f.blk[bid] || {}).list || []).find(x => x.id === id); if (it) return { it: it, bid: bid }; }
+                return { it: null, bid: '' };
+            },
             // 1.8.2: всё содержимое вкладки — в отдельной ветке zircon-files (таблицы и основная ветка не трогаются)
             _filesBranch() { return 'zircon-files'; },
             _filesMax: 50 * 1024 * 1024,
@@ -3470,7 +3664,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
             _fbDelete(path, msg, sha) { return this._ghDelete(path, msg, sha, this._filesBranch()); },
             async _filesEnsureBranch() {
                 const key = CONFIG.GITHUB.repo, br = this._filesBranch();
-                if (this._fbReady === key) return;
+                if (this._fbReady === key || this._isG()) return;
                 try { await this._ghApi('GET', 'git/ref/heads/' + br); }
                 catch (e) {
                     if (e.status !== 404) throw e;
@@ -3485,6 +3679,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
             },
             // Запись .hvx любого размера через git data API (blob → tree → commit → ref), с повтором при гонке
             async _fbPutBlob(path, bytes, msg) {
+                if (this._isG()) return this._ghPut(path, bytes, null, msg, this._filesBranch());
                 await this._filesEnsureBranch();
                 const br = this._filesBranch();
                 const blob = await this._ghApi('POST', 'git/blobs', { content: this._bytesToB64(bytes), encoding: 'base64' });
@@ -3500,6 +3695,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
             },
             // Сжать историю ветки zircon-files в один коммит (удалённые файлы перестают храниться в истории)
             async _filesSquash(tries) {
+                if (this._isG()) return 'none';   // на Диске удалённый файл удаляется целиком, истории ветки нет
                 tries = tries || 0;
                 if (this._fsqBusy) return 'busy';
                 this._fsqBusy = true;
@@ -3526,6 +3722,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                 } finally { this._fsqBusy = false; }
             },
             async _filesMaybeSquash() {   // при отправке: если в ветке больше 30 коммитов
+                if (this._isG()) return 'skip';
                 try {
                     const c = await this._ghApi('GET', 'commits?sha=' + encodeURIComponent(this._filesBranch()) + '&per_page=31');
                     if (Array.isArray(c) && c.length > 30) return this._filesSquash();
@@ -3557,21 +3754,26 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                 if (!raw) throw new Error('нет ключа уровня ' + lvl);
                 return Vault._raw.imp(raw);
             },
-            async _filesDecList(got, keys) {
+            async _filesDecObj(got, keys) {
                 const o = JSON.parse(new TextDecoder().decode(got.bytes));
                 const raw = (keys || this.state.keys || {})[o.lvl];
                 if (!raw) throw new Error('nokey');
                 const key = await Vault._raw.imp(raw);
                 let plain;
-                try { plain = await Vault._raw.dec(key, this._b64ToBytes(o.iv), new TextEncoder().encode('zircon:files:' + o.lvl), this._b64ToBytes(o.data)); }
+                try { plain = await Vault._raw.dec(key, this._b64ToBytes(o.iv), new TextEncoder().encode('zircon:files:' + o.lvl + (o.blk ? ':' + o.blk : '')), this._b64ToBytes(o.data)); }
                 catch (e) { throw new Error('key'); }
                 const j = JSON.parse(new TextDecoder().decode(plain));
-                return Array.isArray(j.files) ? j.files : [];
+                return { files: Array.isArray(j.files) ? j.files : [], name: typeof j.name === 'string' ? j.name : '' };
             },
-            async _filesEncList(list) {
-                const lvl = this._filesLvl(), key = await this._filesKey(lvl), iv = Vault._raw.rnd(12);
-                const ct = await Vault._raw.enc(key, iv, new TextEncoder().encode('zircon:files:' + lvl), new TextEncoder().encode(JSON.stringify({ v: 2, files: list })));
-                return new TextEncoder().encode(JSON.stringify({ v: 2, lvl: lvl, iv: this._bytesToB64(iv), data: this._bytesToB64(ct) }));
+            async _filesDecList(got, keys) { return (await this._filesDecObj(got, keys)).files; },
+            async _filesEncList(list, bid, name) {
+                const d = bid ? this._fbDef(bid) : null;
+                if (bid && !d) throw new Error('блок не найден');
+                const lvl = d ? d.lvl : this._filesLvl(), key = await this._filesKey(lvl), iv = Vault._raw.rnd(12);
+                const body = { v: 2, files: list }; if (bid) body.name = name || '';
+                const ct = await Vault._raw.enc(key, iv, new TextEncoder().encode('zircon:files:' + lvl + (bid ? ':' + bid : '')), new TextEncoder().encode(JSON.stringify(body)));
+                const o = { v: 2, lvl: lvl, iv: this._bytesToB64(iv), data: this._bytesToB64(ct) }; if (bid) o.blk = bid;
+                return new TextEncoder().encode(JSON.stringify(o));
             },
             _filesErrText(e) {
                 return e.message === 'key' ? 'Список зашифрован старым ключом (пароли менялись).' : e.message === 'nokey' ? 'Список зашифрован для другого уровня.' : e.message;
@@ -3583,19 +3785,31 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                 try {
                     const got = await this._fbGet(this._filesListPath());
                     f.list = got ? await this._filesDecList(got) : []; f.sha = got ? got.sha : null; f.loaded = true;
+                    const blk = {};
+                    for (const d of this._fbVisible()) {
+                        try { const g = await this._fbGet(this._filesListPath(d.id)); const o = g ? await this._filesDecObj(g) : { files: [], name: '' }; blk[d.id] = { name: o.name, list: o.files }; }
+                        catch (e) { blk[d.id] = { name: '', list: [], error: this._filesErrText(e) }; }
+                    }
+                    f.blk = blk;
                 } catch (e) { f.error = this._filesErrText(e); }
                 f.loading = false;
                 if (this.state.activeTab === 'files') this.renderTables();
             },
             // Изменение списка с повтором при конфликте записи
-            async _filesMutate(fn, keys) {
-                const f = this.state.files, path = this._filesListPath();
+            async _filesMutate(fn, keys, bid) {
+                const f = this.state.files, path = this._filesListPath(bid);
                 for (let attempt = 0; attempt < 4; attempt++) {
                     const got = await this._fbGet(path);
-                    const list = got ? await this._filesDecList(got, keys) : [];
-                    fn(list);
-                    const bytes = await this._filesEncList(list);
-                    try { f.sha = await this._fbPut(path, bytes, got && got.sha, 'files: list'); f.list = list; f.loaded = true; return; }
+                    const o = got ? await this._filesDecObj(got, keys) : { files: [], name: '' };
+                    const list = o.files;
+                    fn(list, o);
+                    const bytes = await this._filesEncList(list, bid, o.name);
+                    try {
+                        const sha = await this._fbPut(path, bytes, got && got.sha, bid ? 'files: block' : 'files: list');
+                        if (bid) { f.blk = f.blk || {}; f.blk[bid] = { name: o.name, list: list }; }
+                        else { f.sha = sha; f.list = list; f.loaded = true; }
+                        return;
+                    }
                     catch (e) { if (e.status === 409 || e.status === 422) continue; throw e; }
                 }
                 throw new Error('конфликт при обновлении списка, повторите');
@@ -3604,6 +3818,11 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
             async _filesRekey(oldKeys) {
                 try { if (await this._fbGet(this._filesListPath())) await this._filesMutate(() => {}, oldKeys); }
                 catch (e) { this.showToast('Список файлов не перешифрован: ' + this._filesErrText(e), 'error'); }
+                for (const d of this._fbDefs()) {
+                    if (!oldKeys || !oldKeys[d.lvl]) continue;
+                    try { if (await this._fbGet(this._filesListPath(d.id))) await this._filesMutate(() => {}, oldKeys, d.id); }
+                    catch (e) { this.showToast('Блок файлов не перешифрован: ' + this._filesErrText(e), 'error'); }
+                }
             },
             _readFileBytes(file) {
                 if (file.arrayBuffer) return file.arrayBuffer().then(b => new Uint8Array(b));
@@ -3628,6 +3847,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                 if (fm.pw.length < 4) { this.showToast('Пароль — не короче 4 символов', 'warning'); return; }
                 if (fm.pw !== fm.pw2) { this.showToast('Пароли не совпадают', 'warning'); return; }
                 const total = f.queue.reduce((n, x) => n + x.size, 0);
+                const bid = this._fbTarget(); if (bid === null) { this.showToast('Блок недоступен — выберите другой', 'warning'); return; }
                 if (total > this._filesMax) { this.showToast('Больше 50 МБ за раз нельзя — разделите на несколько отправок или положите зашифрованный .hvx на Google Диск и отправьте ссылку', 'error'); return; }
                 f.busy = true;
                 try { localStorage.setItem('zircon_files_from', fm.from); } catch (e) {}
@@ -3641,7 +3861,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                     this._filesNote('Отправка…');
                     await this._fbPutBlob(this._filesPath(id), enc.bytes, 'files: add');
                     const entry = { id: id, from: fm.from, files: files.map(x => ({ n: x.name, s: x.data.length })), size: total, added: new Date().toISOString(), lvl: this.state.level, dev: this._deviceId() };
-                    try { await this._filesMutate(list => { list.push(entry); }); }
+                    try { await this._filesMutate(list => { list.push(entry); }, null, bid); }
                     catch (e) { await this._fbDelete(this._filesPath(id), 'files: rollback').catch(() => {}); throw e; }
                     f.queue = [];
                     this._filesMaybeSquash();
@@ -3657,6 +3877,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                 const url = String(fm.link || '').trim(), name = String(fm.lname || '').trim();
                 if (!/^https?:\/\/[^\s]+$/i.test(url)) { this.showToast('Вставьте ссылку вида https://…', 'warning'); return; }
                 if (!fm.from) { this.showToast('Укажите, от кого', 'warning'); return; }
+                const bid = this._fbTarget(); if (bid === null) { this.showToast('Блок недоступен — выберите другой', 'warning'); return; }
                 f.busy = true;
                 try { localStorage.setItem('zircon_files_from', fm.from); } catch (e) {}
                 try {
@@ -3664,14 +3885,83 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                     const id = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => b.toString(16).padStart(2, '0')).join('');
                     let host = ''; try { host = new URL(url).hostname; } catch (e) {}
                     const entry = { id: id, from: fm.from, link: url, name: name || host || 'ссылка', added: new Date().toISOString(), lvl: this.state.level, dev: this._deviceId(), kind: 'link' };
-                    await this._filesMutate(list => { list.push(entry); });
+                    await this._filesMutate(list => { list.push(entry); }, null, bid);
                     fm.link = ''; fm.lname = '';
                     this.showToast('Ссылка добавлена', 'success');
                 } catch (e) { this.showToast('Не удалось добавить ссылку: ' + this._filesErrText(e), 'error'); }
                 finally { f.busy = false; this._filesNote(''); this.renderTables(); }
             },
+            _fbTarget() {   // '' — общий список, id блока, null — блок недоступен
+                const b = (this._filesForm().blk) || '';
+                if (!b) return '';
+                return this._fbVisible().some(d => d.id === b) ? b : null;
+            },
+            async filesBlockCreate(name, lvl) {
+                const st = this.state, f = st.files;
+                name = String(name || '').trim().slice(0, 60); lvl = parseInt(lvl, 10);
+                if (!this._fbCanManage() || f.busy) return;
+                if (!name) { this.showToast('Введите название блока', 'warning'); return; }
+                if (!(lvl >= st.level && lvl <= 4)) { this.showToast('Выберите уровень', 'warning'); return; }
+                if (!CONFIG.GITHUB.enabled) { this.showToast('Нужна строка подключения', 'warning'); return; }
+                f.busy = true; this.renderTables();
+                const id = this._hex(4), t = this._filesCfg();
+                try {
+                    t.meta.filesBlocks = this._fbDefs().concat([{ id: id, lvl: lvl }]);
+                    await this._filesMutate((list, o) => { o.name = name; }, null, id);
+                    t.meta.updated = new Date().toISOString();
+                    f.busy = false;
+                    if (await this._filesCfgSave('Блок «' + name + '» создан')) f.newBlk = null;
+                } catch (e) {
+                    t.meta.filesBlocks = this._fbDefs().filter(b => b.id !== id);
+                    this.showToast('Не удалось создать блок: ' + this._filesErrText(e), 'error');
+                } finally { f.busy = false; this.renderTables(); }
+            },
+            async filesBlockRename(bid, name) {
+                const f = this.state.files; name = String(name || '').trim().slice(0, 60);
+                if (!this._fbCanManage() || f.busy || !this._fbDef(bid)) return;
+                if (!name) { this.showToast('Введите название блока', 'warning'); return; }
+                f.busy = true; this.renderTables();
+                try { await this._filesMutate((list, o) => { o.name = name; }, null, bid); f.edBlk = null; this.showToast('Блок переименован', 'success'); }
+                catch (e) { this.showToast('Не удалось переименовать: ' + this._filesErrText(e), 'error'); }
+                finally { f.busy = false; this.renderTables(); }
+            },
+            async filesBlockLevel(bid, lvl) {
+                const st = this.state, f = st.files, d = this._fbDef(bid); lvl = parseInt(lvl, 10);
+                if (!this._fbCanManage() || f.busy || !d || !(lvl >= st.level && lvl <= 4) || lvl === d.lvl) return;
+                f.busy = true; this.renderTables();
+                const t = this._filesCfg(), old = d.lvl;
+                try {
+                    t.meta.filesBlocks = this._fbDefs().map(b => b.id === bid ? { id: bid, lvl: lvl } : b);
+                    await this._filesMutate(() => {}, null, bid);   // перешифровать ключом нового уровня
+                    t.meta.updated = new Date().toISOString();
+                    f.busy = false;
+                    await this._filesCfgSave('Блок видят: ' + LVL_TXT[lvl].slice(4));
+                } catch (e) {
+                    t.meta.filesBlocks = this._fbDefs().map(b => b.id === bid ? { id: bid, lvl: old } : b);
+                    this.showToast('Не удалось изменить уровень: ' + this._filesErrText(e), 'error');
+                } finally { f.busy = false; this.renderTables(); }
+            },
+            async filesBlockDelete(bid) {
+                const f = this.state.files, d = this._fbDef(bid), b = (f.blk || {})[bid] || { list: [] };
+                if (!this._fbCanManage() || f.busy || !d) return;
+                const n = (b.list || []).length;
+                if (!await this._confirmDialog(`Удалить блок «${b.name || '—'}»${n ? ' вместе с ' + n + ' отправками' : ''}?`)) return;
+                f.busy = true; this.renderTables();
+                try {
+                    for (const it of (b.list || [])) if (it.kind !== 'link') await this._fbDelete(this._filesPath(it.id), 'files: delete').catch(() => {});
+                    await this._fbDelete(this._filesListPath(bid), 'files: block delete').catch(() => {});
+                    const t = this._filesCfg();
+                    t.meta.filesBlocks = this._fbDefs().filter(x => x.id !== bid); t.meta.updated = new Date().toISOString();
+                    delete f.blk[bid];
+                    const fm = this._filesForm(); if (fm.blk === bid) fm.blk = '';
+                    f.busy = false;
+                    await this._filesCfgSave('Блок удалён');
+                    this._filesSquash();
+                } catch (e) { this.showToast('Не удалось удалить блок: ' + this._filesErrText(e), 'error'); }
+                finally { f.busy = false; this.renderTables(); }
+            },
             filesOpenLink(id) {
-                const it = (this.state.files.list || []).find(x => x.id === id);
+                const it = this._filesFind(id).it;
                 if (!it || !it.link) return;
                 this._openExternal(this._driveDirect(it.link));
             },
@@ -3696,13 +3986,13 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
             },
             _plFiles(n) { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? 'файл' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'файла' : 'файлов'; },
             async filesDelete(id) {
-                const f = this.state.files, it = (f.list || []).find(x => x.id === id);
+                const f = this.state.files, fd = this._filesFind(id), it = fd.it;
                 if (!it || f.busy || !this._filesCanDelete(it)) return;
                 const q = it.kind === 'link' ? `Удалить ссылку «${it.name || '—'}» от «${it.from || '—'}»?` : `Удалить отправку от «${it.from || '—'}» (${(it.files || []).length} ${this._plFiles((it.files || []).length)})?`;
                 if (!await this._confirmDialog(q)) return;
                 f.busy = true;
                 try {
-                    await this._filesMutate(list => { const i = list.findIndex(x => x.id === id); if (i >= 0) list.splice(i, 1); });
+                    await this._filesMutate(list => { const i = list.findIndex(x => x.id === id); if (i >= 0) list.splice(i, 1); }, null, fd.bid);
                     if (it.kind !== 'link') await this._fbDelete(this._filesPath(id), 'files: delete').catch(() => {});
                     this.showToast('Удалено', 'success');
                     this._filesSquash();   // в фоне: удалённое не остаётся в истории ветки
@@ -3711,7 +4001,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
             },
             _filesHvxName(it) { return String(it.from || 'files').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 40) + '_' + String(it.added || '').slice(0, 10) + '.hvx'; },
             async filesDownloadRaw(id) {
-                const f = this.state.files, it = (f.list || []).find(x => x.id === id);
+                const f = this.state.files, it = this._filesFind(id).it;
                 if (!it || f.busy) return;
                 f.busy = true;
                 try {
@@ -3724,7 +4014,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                 finally { f.busy = false; this._filesNote(''); }
             },
             async filesDecrypt(id, pw) {
-                const f = this.state.files, it = (f.list || []).find(x => x.id === id);
+                const f = this.state.files, it = this._filesFind(id).it;
                 if (!it || f.busy || !pw) return;
                 f.busy = true;
                 try {
@@ -3798,13 +4088,24 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                     const b1 = mkBtn('📎 Файлы', isLink ? 'btn-secondary' : 'btn-primary', () => { fm.mode = 'files'; this.renderTables(); }, f.busy); b1.id = 'files-mode-files';
                     const b2 = mkBtn('🔗 Ссылка', isLink ? 'btn-primary' : 'btn-secondary', () => { fm.mode = 'link'; this.renderTables(); }, f.busy); b2.id = 'files-mode-link';
                     mt.appendChild(b1); mt.appendChild(b2); box.appendChild(mt);
+                    const blkSel = () => {
+                        const vis = this._fbVisible(); if (!vis.length) return;
+                        const w = el('div', 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:14px;');
+                        w.appendChild(el('span', '', 'Куда:'));
+                        const sel = document.createElement('select'); sel.id = 'files-blk'; sel.style.cssText = 'padding:6px;border:1px solid #ccc;border-radius:6px;flex:1 1 180px;min-width:0;';
+                        const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; if ((fm.blk || '') === v) o.selected = true; sel.appendChild(o); };
+                        add('', '📁 Общие (' + LVL_TXT[this._filesLvl()].slice(4) + ')');
+                        vis.forEach(d => add(d.id, '🔒 ' + (((f.blk || {})[d.id] || {}).name || 'блок') + ' (' + LVL_TXT[d.lvl].slice(4) + ')'));
+                        sel.onchange = () => { fm.blk = sel.value; }; sel.disabled = f.busy;
+                        w.appendChild(sel); box.appendChild(w);
+                    };
                     const mkIn = (id, type, ph, k) => { const i = document.createElement('input'); i.id = id; i.type = type; i.placeholder = ph; i.autocomplete = type === 'password' ? 'new-password' : 'off'; i.value = fm[k] || ''; i.oninput = () => { fm[k] = i.value; }; i.style.cssText = 'padding:9px;border:1px solid #ccc;border-radius:6px;flex:1 1 180px;min-width:0;'; return i; };
                     if (isLink) {
                         const fields = el('div', 'display:flex;gap:8px;flex-wrap:wrap;');
                         fields.appendChild(mkIn('files-link', 'url', 'Ссылка (Google Диск или другая)', 'link'));
                         fields.appendChild(mkIn('files-from', 'text', 'От кого (имя)', 'from'));
                         fields.appendChild(mkIn('files-lname', 'text', 'Название / подпись', 'lname'));
-                        box.appendChild(fields);
+                        box.appendChild(fields); blkSel();
                         const add = mkBtn('🔗 Добавить ссылку', 'btn-success', () => this.filesSendLink(), f.busy); add.style.marginTop = '8px'; box.appendChild(add);
                         box.appendChild(el('div', 'font-size:12px;color:#888;margin-top:6px;', 'Файл на Диске должен быть открыт по ссылке; очень большие файлы Google может показать с предупреждением о проверке на вирусы. Для приватности сначала зашифруйте файл (.hvx) и кладите на Диск его. Ссылку видят только те, кому открыта вкладка (список зашифрован).'));
                         root.appendChild(box);
@@ -3835,7 +4136,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                         fields.appendChild(mkIn('files-from', 'text', 'От кого (имя)', 'from'));
                         fields.appendChild(mkIn('files-pw1', 'password', 'Пароль для этих файлов', 'pw'));
                         fields.appendChild(mkIn('files-pw2', 'password', 'Пароль ещё раз', 'pw2'));
-                        box.appendChild(fields);
+                        box.appendChild(fields); blkSel();
                         const send = mkBtn('🔒 Зашифровать и отправить', 'btn-success', () => this.filesSend(), f.busy || !f.queue.length);
                         send.style.marginTop = '8px'; box.appendChild(send);
                         box.appendChild(el('div', 'font-size:12px;color:#888;margin-top:6px;', 'Пароль сообщите тому, кто должен открыть файлы. Восстановить его нельзя.'));
@@ -3846,16 +4147,38 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                 const head = el('div', 'display:flex;align-items:center;gap:8px;margin-bottom:6px;');
                 head.appendChild(el('div', 'font-weight:600;flex:1;', 'Отправленные'));
                 head.appendChild(mkBtn('🔄', 'btn-secondary', () => this.filesRefresh(), f.busy || f.loading));
+                if (this._fbCanManage()) { const nb = mkBtn('＋ Блок', 'btn-secondary', () => { f.newBlk = f.newBlk ? null : { name: '', lvl: Math.max(L, 2) }; this.renderTables(); }, f.busy); nb.id = 'files-blk-add'; head.appendChild(nb); }
                 root.appendChild(head);
+                const lvlSel = (cur, fn) => {
+                    const sel = document.createElement('select');
+                    for (let l = L; l <= 4; l++) { const o = document.createElement('option'); o.value = l; o.textContent = LVL_TXT[l]; if (l === cur) o.selected = true; sel.appendChild(o); }
+                    sel.onchange = () => fn(sel.value); sel.disabled = f.busy; return sel;
+                };
+                if (f.newBlk && this._fbCanManage()) {
+                    const nb = el('div', 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 10px;'); nb.className = 'zfblk-new';
+                    const ni = document.createElement('input'); ni.id = 'files-blk-name'; ni.placeholder = 'Название блока'; ni.value = f.newBlk.name; ni.autocomplete = 'off';
+                    ni.style.cssText = 'padding:8px;border:1px solid #ccc;border-radius:6px;flex:1 1 180px;min-width:0;'; ni.oninput = () => { f.newBlk.name = ni.value; };
+                    nb.appendChild(ni);
+                    nb.appendChild(el('span', 'font-size:13px;', 'Видят:'));
+                    const ls = lvlSel(f.newBlk.lvl, v => { f.newBlk.lvl = +v; }); ls.id = 'files-blk-lvl'; nb.appendChild(ls);
+                    nb.appendChild(mkBtn('Создать', 'btn-success', () => this.filesBlockCreate(f.newBlk.name, f.newBlk.lvl), f.busy));
+                    nb.appendChild(el('div', 'flex:1 1 100%;font-size:12px;color:#888;', 'Блок шифруется ключом выбранного уровня: уровни ниже не увидят ни его, ни его название.'));
+                    root.appendChild(nb);
+                }
                 if (!f.loaded && !f.loading && !f.error) this.filesRefresh();
                 if (f.error) {
                     root.appendChild(el('div', 'color:#b91c1c;padding:8px 0;', 'Не удалось загрузить список: ' + f.error));
                 } else if (!f.loaded) {
                     root.appendChild(el('div', 'color:#777;padding:8px 0;', 'Загрузка…'));
-                } else if (!f.list.length) {
-                    root.appendChild(el('div', 'padding:20px;text-align:center;color:#888;', 'Отправок пока нет'));
                 } else {
-                    f.list.slice().sort((a, b) => String(b.added).localeCompare(String(a.added))).forEach(it => {
+                    const vis = this._fbVisible().slice().sort((a, b) => String((f.blk[a.id] || {}).name || '').localeCompare(String((f.blk[b.id] || {}).name || '')));
+                    let tgt = root;
+                    const drawList = (list, emptyText) => {
+                        if (!list.length) { tgt.appendChild(el('div', 'padding:12px;text-align:center;color:#888;', emptyText)); return; }
+                        list.slice().sort((a, b) => String(b.added).localeCompare(String(a.added))).forEach(drawRow);
+                    };
+                    const drawRow = it => {
+                        const root = tgt;
                         const row = el('div', 'padding:10px 0;border-bottom:1px solid #eee;');
                         row.className = 'zfiles-row';
                         const top = el('div', 'display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;');
@@ -3892,6 +4215,35 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                             setTimeout(() => { try { pi.focus(); } catch (e) {} }, 0);
                         }
                         root.appendChild(row);
+                    };
+                    if (vis.length) {
+                        const g = el('div'); g.className = 'zfblk';
+                        g.appendChild(el('div', '', '')).className = 'zfblk-head';
+                        g.firstChild.textContent = '📁 Общие · ' + LVL_TXT[this._filesLvl()].slice(4);
+                        root.appendChild(g); tgt = g;
+                    }
+                    drawList(f.list, 'Отправок пока нет');
+                    vis.forEach(d => {
+                        const b = f.blk[d.id] || { name: '', list: [] };
+                        const g = el('div'); g.className = 'zfblk'; g.dataset.blk = d.id;
+                        const hd = el('div'); hd.className = 'zfblk-head';
+                        if (f.edBlk === d.id && this._fbCanManage()) {
+                            const ri = document.createElement('input'); ri.className = 'files-blk-rename'; ri.value = b.name; ri.style.cssText = 'padding:6px;border:1px solid #ccc;border-radius:6px;flex:1 1 160px;min-width:0;';
+                            ri.onkeydown = ev => { if (ev.key === 'Enter') this.filesBlockRename(d.id, ri.value); };
+                            hd.appendChild(ri);
+                            hd.appendChild(mkBtn('✓', 'btn-success', () => this.filesBlockRename(d.id, ri.value), f.busy));
+                            hd.appendChild(mkBtn('✕', 'btn-secondary', () => { f.edBlk = null; this.renderTables(); }, f.busy));
+                        } else {
+                            hd.appendChild(el('span', 'flex:1 1 auto;word-break:break-word;', '🔒 ' + (b.name || 'Блок')));
+                            if (this._fbCanManage()) {
+                                if (d.lvl >= L) hd.appendChild(lvlSel(d.lvl, v => this.filesBlockLevel(d.id, v)));
+                                hd.appendChild(mkBtn('✏️', 'btn-secondary', () => { f.edBlk = d.id; this.renderTables(); }, f.busy));
+                                hd.appendChild(mkBtn('🗑', 'btn-secondary', () => this.filesBlockDelete(d.id), f.busy));
+                            } else hd.appendChild(el('span', 'font-size:12px;color:#888;font-weight:400;', LVL_TXT[d.lvl].slice(4)));
+                        }
+                        g.appendChild(hd); root.appendChild(g); tgt = g;
+                        if (b.error) g.appendChild(el('div', 'color:#b91c1c;padding:6px 0;', 'Не удалось открыть блок: ' + b.error));
+                        else drawList(b.list || [], 'Пусто');
                     });
                 }
                 root.appendChild(note);
@@ -3989,11 +4341,12 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                     const b = document.createElement('button');
                     b.className = 'btn tab-btn' + (id === this.state.activeTab ? ' active' : '');
                     b.dataset.tab = id; b.textContent = label;
-                    b.onclick = () => this.switchTab(id);
+                    b.onclick = () => { if (Date.now() - (b._zdragT || 0) < 400) return; this.switchTab(id); };
                     bar.appendChild(b);
                 };
                 ids.forEach(id => add(id, this._tabLabel(id)));
                 if (fv) add('files', '📁 Файлы');
+                if (this.state.level !== null && this.state.level <= 2 && this.state.editing && ids.length > 1) this._tabDragInit(bar);
                 if (this.state.level !== null && this.state.level <= 2 && this.state.editing) {
                     const b = document.createElement('button');
                     b.className = 'btn btn-secondary'; b.id = 'add-tab-btn'; b.textContent = '＋ Вкладка';
@@ -4006,6 +4359,51 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                     s.onclick = () => this.toggleSearch();
                     bar.appendChild(s);
                 }
+            },
+
+            // 1.11: в режиме редактирования вкладки можно менять местами перетаскиванием (мышь и палец)
+            _tabDragInit(bar) {
+                const btns = Array.from(bar.querySelectorAll('.tab-btn')).filter(b => b.dataset.tab !== 'files');
+                btns.forEach(b => {
+                    b.classList.add('zdrag-tab'); b.title = 'Перетащите, чтобы поменять порядок';
+                    b.addEventListener('pointerdown', e => {
+                        if (e.button !== 0) return;
+                        const sx = e.clientX, sy = e.clientY; let drag = false, over = null;
+                        const clear = () => btns.forEach(x => x.classList.remove('zdrop-l', 'zdrop-r'));
+                        const mv = ev => {
+                            if (!drag) {
+                                if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 8) return;
+                                drag = true; b.classList.add('zdragging');
+                            }
+                            if (ev.cancelable) ev.preventDefault();
+                            const el = document.elementFromPoint(ev.clientX, ev.clientY), t = el && el.closest && el.closest('.zdrag-tab');
+                            clear(); over = null;
+                            if (t && t !== b) { const r = t.getBoundingClientRect(), after = ev.clientX > r.left + r.width / 2; t.classList.add(after ? 'zdrop-r' : 'zdrop-l'); over = { id: t.dataset.tab, after: after }; }
+                        };
+                        const up = () => {
+                            document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
+                            clear(); b.classList.remove('zdragging');
+                            if (drag) { b._zdragT = Date.now(); if (over) this.moveTab(b.dataset.tab, over.id, over.after); }
+                        };
+                        document.addEventListener('pointermove', mv, { passive: false });
+                        document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+                    });
+                });
+            },
+            moveTab(src, dst, after) {
+                const st = this.state;
+                if (st.level === null || st.level > 2 || !st.editing || src === dst) return;
+                const order = this._tabOrder();
+                if (!order.includes(src) || !order.includes(dst)) return;
+                let pos = order.map(k => this._tabPos(k)).sort((a, b) => a - b);
+                if (pos.some((p, i) => p >= 1000 || (i && p === pos[i - 1]))) pos = order.map((_, i) => i);
+                const nw = order.filter(k => k !== src);
+                nw.splice(nw.indexOf(dst) + (after ? 1 : 0), 0, src);
+                nw.forEach((k, i) => this._blocks(k).forEach(sec => {
+                    const m = st.tables[sec].meta;
+                    if (m.pos !== pos[i]) { m.pos = pos[i]; m.updated = new Date().toISOString(); st.unsavedChanges[sec] = true; }
+                }));
+                this.updateUnsavedIndicator(); this.updateTabsVisibility();
             },
 
             _levelSelect(current, onChange) {
@@ -4117,7 +4515,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                 const { repo, branch, file } = CONFIG.GITHUB;
                 const text = JSON.stringify(fileObj);
                 const body = { message: 'Create vault ' + new Date().toISOString(), content: this.b64EncodeUnicode(text), branch: branch };
-                const response = await fetch(`https://api.github.com/repos/${repo}/contents/${encodeURI(file)}`, {
+                const response = await fetch(`${this._ghBase()}/repos/${repo}/contents/${encodeURI(file)}`, {
                     method: 'PUT', headers: { 'Authorization': `token ${this.getGitHubToken()}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body)
                 });
                 if (!response.ok) {
@@ -4168,7 +4566,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
             // Получение файла с GitHub (ref — ветка или sha коммита). 404 → null
             async _fetchVaultFile(ref) {
                 const { repo, branch, file } = CONFIG.GITHUB;
-                const url = `https://api.github.com/repos/${repo}/contents/${encodeURI(file)}?ref=${encodeURIComponent(ref || branch)}`;
+                const url = `${this._ghBase()}/repos/${repo}/contents/${encodeURI(file)}?ref=${encodeURIComponent(ref || branch)}`;
                 const headers = { 'Accept': 'application/vnd.github+json' };
                 const token = this.getGitHubToken();
                 if (token) headers['Authorization'] = `token ${token}`;
@@ -4465,16 +4863,15 @@ saveToLocalStorage(section, data) {
                         const td = document.createElement('td');
                         td.colSpan = Math.max(1, visCount);
                         td.className = 'divider-cell';
-                        td.innerHTML = `
-                            <div class="divider-content">
-                                <span class="toggle-icon ${groupCollapsed ? 'collapsed' : ''}" onclick="app.toggleGroup('${sectionId}', ${rowIndex})">▶</span>
-                                <span class="divider-title" 
-                                      contenteditable="${isEditable}"
-                                      onblur="app.updateDividerName(this, '${sectionId}', ${rowIndex})">
-                                    ${this._esc(row.cells[0].text || 'Новая группа')}
-                                </span>
-                            </div>
-                        `;
+                        // 1.10.1: без пробелов и переносов из шаблона (раньше они попадали в текст и раздували строку)
+                        const dc = document.createElement('div'); dc.className = 'divider-content';
+                        const ti = document.createElement('span'); ti.className = 'toggle-icon' + (groupCollapsed ? ' collapsed' : ''); ti.textContent = '▶';
+                        ti.addEventListener('click', () => this.toggleGroup(sectionId, rowIndex));
+                        const dt = document.createElement('span'); dt.className = 'divider-title'; dt.contentEditable = isEditable ? 'true' : 'false';
+                        dt.textContent = String(row.cells[0].text || '').replace(/\s+/g, ' ').trim() || 'Новая группа';
+                        dt.addEventListener('blur', () => this.updateDividerName(dt, sectionId, rowIndex));
+                        dt.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); dt.blur(); } });
+                        dc.appendChild(ti); dc.appendChild(dt); td.appendChild(dc);
                         tr.appendChild(td);
                         if(isEditable) {
                             tr.addEventListener('contextmenu', (e) => this.showCellContextMenu(e, sectionId, rowIndex, 0));
@@ -5084,7 +5481,7 @@ saveToLocalStorage(section, data) {
             },
 
             updateDividerName(element, sectionId, rowIndex) {
-                const newName = element.textContent.trim();
+                const newName = element.textContent.replace(/\s+/g, ' ').trim();
                 const table = this.state.tables[sectionId];
                 if (!table || !table.rows[rowIndex] || !table.rows[rowIndex].isDivider) return;
 
@@ -5350,7 +5747,7 @@ saveToLocalStorage(section, data) {
                         </div>
                         <div class="context-menu-divider"></div>
                         <div class="context-menu-item context-submenu">
-                            📐 Высота строки ▶
+                            📐 Высота строки <span class="zsub-arrow">▶</span>
                             <div class="context-submenu-content">
                                 <div class="context-menu-item" onclick="app.setRowHeight('${section}', ${rowIndex}, 'tiny')">Крошечная (24px)</div>
                                 <div class="context-menu-item" onclick="app.setRowHeight('${section}', ${rowIndex}, 'small')">Маленькая (36px)</div>
@@ -5360,7 +5757,7 @@ saveToLocalStorage(section, data) {
                             </div>
                         </div>
                         <div class="context-menu-item context-submenu">
-                            📏 Ширина столбца ▶
+                            📏 Ширина столбца <span class="zsub-arrow">▶</span>
                             <div class="context-submenu-content">
                                 <div class="context-menu-item" onclick="app.setColumnWidth('${section}', ${colIndex}, 'tiny')">Крошечный (60px)</div>
                                 <div class="context-menu-item" onclick="app.setColumnWidth('${section}', ${colIndex}, 'narrow')">Узкий (120px)</div>
@@ -5370,7 +5767,7 @@ saveToLocalStorage(section, data) {
                             </div>
                         </div>
                         <div class="context-menu-item context-submenu">
-                            🔒 Уровень строки ▶
+                            🔒 Уровень строки <span class="zsub-arrow">▶</span>
                             <div class="context-submenu-content">
                                 ${[1, 2, 3, 4].filter(l => l >= this.state.level).map(l => `<div class="context-menu-item" onclick="app.setRowLevel('${section}', ${rowIndex}, ${l})">${LVL_TXT[l]}</div>`).join('')}
                             </div>
@@ -5671,7 +6068,7 @@ saveToLocalStorage(section, data) {
                 const text = JSON.stringify(fileObj);
                 const body = { message: `Update - ${new Date().toISOString()}`, content: this.b64EncodeUnicode(text), branch: branch };
                 if (st.vault.sha) body.sha = st.vault.sha;
-                const response = await fetch(`https://api.github.com/repos/${repo}/contents/${encodeURI(file)}`, {
+                const response = await fetch(`${this._ghBase()}/repos/${repo}/contents/${encodeURI(file)}`, {
                     method: 'PUT',
                     headers: { 'Authorization': `token ${this.getGitHubToken()}`, 'Content-Type': 'application/json' },
                     body: JSON.stringify(body)
@@ -6006,6 +6403,7 @@ saveToLocalStorage(section, data) {
                     <div class="context-menu-divider"></div>
                     <div class="context-menu-item">📌 Закрепление:</div>
                     <div class="context-menu-item" style="padding-left:30px;" onclick="app.setStickyCols('${section}', ${colIndex + 1})">${sC === colIndex + 1 ? '☑️' : '⬜'} Столбцы слева до этого${sC && sC !== colIndex + 1 ? ` <span style="font-size:12px;color:#888;">(сейчас ${sC})</span>` : ''}</div>
+                    ${sC ? `<div class="context-menu-item" style="padding-left:30px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;">Граница: ${[0, 1, 2, 3, 4, 6].map(w => { const cur = m.stickyBW === undefined || m.stickyBW === null ? 2 : +m.stickyBW; return `<button type="button" class="btn" style="min-width:30px;padding:3px 7px;${cur === w ? 'outline:2px solid var(--accent);font-weight:bold;' : ''}" onclick="app.setStickyBW('${section}', ${w})">${w}</button>`; }).join('')}</div>` : ''}
                     <div class="context-menu-item" style="padding-left:30px;" onclick="app.toggleHeadPin('${section}')">${m.headUnpin ? '⬜' : '☑️'} Шапка при прокрутке</div>
                     <div class="context-menu-divider"></div>
                     <div class="context-menu-item">🎨 Шапка, фон:</div>
@@ -6026,6 +6424,7 @@ saveToLocalStorage(section, data) {
                 this.saveChanges(section); this.closeContextMenu(); this.renderTables();
             },
             setStickyCols(section, n) { this._metaSet(section, t => { if (+t.meta.stickyCols === n) delete t.meta.stickyCols; else t.meta.stickyCols = n; }); },
+            setStickyBW(section, w) { this._metaSet(section, t => { if (w === 2) delete t.meta.stickyBW; else t.meta.stickyBW = Math.max(0, Math.min(6, +w || 0)); }); },
             setStickyRows(section, n) { this._metaSet(section, t => { if (+t.meta.stickyRows === n) delete t.meta.stickyRows; else t.meta.stickyRows = n; }); },
             toggleHeadPin(section) { this._metaSet(section, t => { if (t.meta.headUnpin) delete t.meta.headUnpin; else t.meta.headUnpin = true; }); },
             setHeadColor(section, kind, col) {
@@ -6071,11 +6470,23 @@ saveToLocalStorage(section, data) {
                     for (const c of tr.cells) { c.classList.add('zstick'); c.style.top = y + 'px'; c.style.zIndex = 3; }
                     y += tr.getBoundingClientRect().height;
                 }
+                table.querySelectorAll('.zstick-edge').forEach(c => c.classList.remove('zstick-edge'));
+                const edge = Object.keys(lefts).filter(x => x !== 'lvl').map(Number).reduce((a, b) => Math.max(a, b), -1);
+                if (k) {
+                    const bw = m.stickyBW === undefined || m.stickyBW === null ? 2 : Math.max(0, Math.min(6, +m.stickyBW || 0));
+                    table.style.setProperty('--zstb', bw + 'px');
+                    const any = table.querySelector('tbody td[data-col-index]');
+                    if (any) { const bc = getComputedStyle(any).borderBottomColor; if (bc) table.style.setProperty('--zgc', bc); }
+                    for (const th of head.cells) if (+th.dataset.colIndex === edge && bw) th.classList.add('zstick-edge');
+                }
                 if (k) for (const tr of trs) for (const c of tr.cells) {
                     const ci = c.classList.contains('lvl-cell') ? 'lvl' : (c.dataset.colIndex !== undefined ? +c.dataset.colIndex : null);
                     if (ci === null || lefts[ci] === undefined) continue;
                     c.classList.add('zstick'); c.style.left = lefts[ci] + 'px'; c.style.zIndex = pinned.has(tr) ? 4 : 1;
+                    if (ci === edge && +getComputedStyle(table).getPropertyValue('--zstb').replace('px', '') > 0) c.classList.add('zstick-edge');
                 }
+                { const lw = lefts.lvl !== undefined ? (head.querySelector('th.lvl-th') || { getBoundingClientRect: () => ({ width: 0 }) }).getBoundingClientRect().width : 0;
+                  table.querySelectorAll('.divider-content').forEach(d => { d.style.left = (lw + 8) + 'px'; }); }
             },
 
             // --- поиск ---
@@ -6311,6 +6722,7 @@ saveToLocalStorage(section, data) {
             },
 
             showToast(message, type = 'success') {
+                if (CONFIG.GITHUB.g) message = String(message).replace(/с GitHub/g, 'с Google Диска').replace(/GitHub/g, 'Google Диск');
                 const toast = document.getElementById('toast');
                 const toastMessage = document.getElementById('toast-message');
                 
@@ -6326,6 +6738,7 @@ saveToLocalStorage(section, data) {
         // ==================== ЗАПУСК ПРИЛОЖЕНИЯ ====================
         document.addEventListener('DOMContentLoaded', () => {
             app.init();
+            if (location.hash === '#gconnect') setTimeout(() => { try { app.openSettings('sync'); const b = document.getElementById('gconn-btn'); if (b) b.style.outline = '3px solid #16a34a'; } catch (e) {} }, 500);
         });
     </script>
 <script>

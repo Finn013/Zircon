@@ -9,7 +9,7 @@ B=/tmp/zirconapk; rm -rf $B; mkdir -p $B/assets $B/out/classes $Q/builds
 cp -r $Q/android/res $Q/android/AndroidManifest.xml $B/; cp "$HTML" $B/assets/index.html
 $X ${BT}aapt2 compile --dir $B/res -o $B/out/res.zip
 $X ${BT}aapt2 link -o $B/out/base.apk -I $AJ --manifest $B/AndroidManifest.xml -A $B/assets --java $B/out/gen $B/out/res.zip
-javac -nowarn -source 8 -target 8 -bootclasspath $AJ -classpath $AJ -d $B/out/classes $B/out/gen/com/finn013/zircon/R.java $Q/android/src/com/finn013/zircon/MainActivity.java 2>&1 | grep -vE "^Note|warning" || true
+javac -nowarn -source 8 -target 8 -bootclasspath $AJ -classpath $AJ -d $B/out/classes $B/out/gen/com/finn013/zircon/R.java $Q/android/src/com/finn013/zircon/*.java 2>&1 | grep -vE "^Note|warning" || true
 java -cp ${BT}lib/d8.jar com.android.tools.r8.D8 --lib $AJ --min-api 24 --output $B/out $(find $B/out/classes -name "*.class")
 (cd $B/out && cp base.apk unsigned.apk && zip -q -j unsigned.apk classes.dex)
 $X ${BT}zipalign -f -p 4 $B/out/unsigned.apk $B/out/aligned.apk
