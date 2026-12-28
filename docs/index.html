@@ -1186,6 +1186,10 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                     <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;"><input type="checkbox" id="zdark-chk" onchange="app.setDark(this.checked)"> 🌙 Тёмная тема</label>
                     <div style="font-size:12px;color:#888;margin-top:4px;">Настройка этого устройства.</div>
                 </div>
+                <div id="zsec-row" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid #eee;">
+                    <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;"><input type="checkbox" id="zsec-chk" checked onchange="app.setSecureUI(this.checked)"> 🛡️ Запрет скриншотов и записи экрана</label>
+                    <div style="font-size:12px;color:#888;margin-top:4px;">Также скрывает содержимое в списке недавних приложений. Настройка этого телефона.</div>
+                </div>
                 <div id="zupd-row" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid #eee;">
                     <div style="font-size:14px;margin-bottom:6px;">🔔 Обновление программы у всех</div>
                     <div id="zupd-status" style="font-size:12px;color:#555;margin-bottom:6px;"></div>
@@ -1282,7 +1286,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
         const CONFIG = {
             // Коды доступа (в продакшене можно использовать хеши)
             APP_NAME: 'Zircon',
-            APP_VER: '1.11',
+            APP_VER: '1.12',
             RELEASES_URL: 'https://github.com/Finn013/Zircon/releases/latest',
             PAGES_URL: 'https://finn013.github.io/Zircon/',
             ZSYNC: 'zsync.finn013.workers.dev',   // 1.11: воркер Google Диска (строка zg;хост;id;файл.json)
@@ -1872,19 +1876,20 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
           }
 
           // files: [{name, type, data:Uint8Array}]. reuse: {key, salt, iter} — уже выведенный ключ (чтобы не ждать PBKDF2 снова)
-          async function encrypt(password, files, reuse) {
+          async function encrypt(password, files, reuse, onProg) {
             const iter = (reuse && reuse.iter) || ITER, salt = (reuse && reuse.salt) || R().rnd(16);
             const key = (reuse && reuse.key) || await R().derive(password, salt, iter);
             const header = makeHeader(iter, salt), h = parseHeader(header), plain = pack(files);
             const n = Math.max(1, Math.ceil(plain.length / CHUNK)), parts = [header];
             for (let i = 0; i < n; i++) {
               parts.push(await R().enc(key, chunkIV(h.prefix, i, i === n - 1), header, plain.subarray(i * CHUNK, Math.min(plain.length, (i + 1) * CHUNK))));
+              if (onProg) { onProg(Math.round((i + 1) * 100 / n)); await new Promise(r => setTimeout(r, 0)); }
             }
             return { bytes: concat(parts), cache: { key: key, salt: salt, iter: iter } };
           }
 
           // Ошибки: 'format' — не .hvx, 'password' — неверный пароль, 'corrupt' — файл повреждён
-          async function decrypt(password, bytes, reuse) {
+          async function decrypt(password, bytes, reuse, onProg) {
             const h = parseHeader(bytes.subarray(0, HEADER_LEN));
             const same = reuse && reuse.key && reuse.iter === h.iter && reuse.salt && reuse.salt.length === 16 && reuse.salt.every((v, i) => v === h.salt[i]);
             const key = same ? reuse.key : await R().derive(password, h.salt, h.iter);
@@ -1895,6 +1900,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
               const ct = bytes.subarray(HEADER_LEN + i * csz, Math.min(bytes.length, HEADER_LEN + (i + 1) * csz));
               try { pts.push(await R().dec(key, chunkIV(h.prefix, i, i === n - 1), h.raw, ct)); }
               catch (e) { throw new Error(i === 0 ? 'password' : 'corrupt'); }
+              if (onProg) { onProg(Math.round((i + 1) * 100 / n)); await new Promise(r => setTimeout(r, 0)); }
             }
             return { files: unpack(concat(pts)), cache: { key: key, salt: h.salt, iter: h.iter } };
           }
@@ -3857,8 +3863,8 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                     const files = [];
                     for (const x of f.queue) files.push({ name: x.name, type: x.type || 'application/octet-stream', data: await this._readFileBytes(x) });
                     this._filesNote('Шифрование…'); await this._filesTick();
-                    const enc = await Hvx.encrypt(fm.pw, files);
-                    this._filesNote('Отправка…');
+                    const enc = await Hvx.encrypt(fm.pw, files, null, pc => this._filesNote('Шифрование… ' + pc + '%'));
+                    this._filesNote('Отправка ' + this._fmtSize(enc.bytes.length) + '… не закрывайте программу');
                     await this._fbPutBlob(this._filesPath(id), enc.bytes, 'files: add');
                     const entry = { id: id, from: fm.from, files: files.map(x => ({ n: x.name, s: x.data.length })), size: total, added: new Date().toISOString(), lvl: this.state.level, dev: this._deviceId() };
                     try { await this._filesMutate(list => { list.push(entry); }, null, bid); }
@@ -3971,16 +3977,16 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                     if (i < r.files.length - 1) await new Promise(res => setTimeout(res, 400));
                 }
             },
-            async filesDecryptLocal(pw) {   // расшифровать .hvx, скачанный с Диска или полученный иначе
+            async filesDecryptLocal(pw, share) {   // расшифровать .hvx, скачанный с Диска или полученный иначе
                 const f = this.state.files;
                 if (!f.local || f.busy || !pw) return;
                 f.busy = true;
                 try {
                     this._filesNote('Расшифровка…'); await this._filesTick();
-                    const r = await Hvx.decrypt(pw, await this._readFileBytes(f.local));
-                    await this._filesSaveDecrypted(r);
+                    const r = await Hvx.decrypt(pw, await this._readFileBytes(f.local), null, pc => this._filesNote('Расшифровка… ' + pc + '%'));
+                    if (share) await this._shareOut(r.files); else await this._filesSaveDecrypted(r);
                     f.local = null;
-                    this.showToast('Расшифровано и сохранено: ' + r.files.length + ' ' + this._plFiles(r.files.length), 'success');
+                    this.showToast((share ? 'Расшифровано: ' : 'Расшифровано и сохранено: ') + r.files.length + ' ' + this._plFiles(r.files.length), 'success');
                 } catch (e) { this.showToast(e.message === 'password' ? 'Неверный пароль' : 'Не удалось расшифровать: ' + e.message, 'error'); }
                 finally { f.busy = false; this._filesNote(''); this.renderTables(); }
             },
@@ -4013,7 +4019,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                 } catch (e) { this.showToast('Не удалось скачать: ' + e.message, 'error'); }
                 finally { f.busy = false; this._filesNote(''); }
             },
-            async filesDecrypt(id, pw) {
+            async filesDecrypt(id, pw, share) {
                 const f = this.state.files, it = this._filesFind(id).it;
                 if (!it || f.busy || !pw) return;
                 f.busy = true;
@@ -4022,10 +4028,10 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                     const got = await this._fbGet(this._filesPath(id));
                     if (!got) throw new Error('файл не найден на сервере');
                     this._filesNote('Расшифровка…'); await this._filesTick();
-                    const r = await Hvx.decrypt(pw, got.bytes);
-                    await this._filesSaveDecrypted(r);
+                    const r = await Hvx.decrypt(pw, got.bytes, null, pc => this._filesNote('Расшифровка… ' + pc + '%'));
+                    if (share) await this._shareOut(r.files); else await this._filesSaveDecrypted(r);
                     f.open = null;
-                    this.showToast('Расшифровано и скачано: ' + r.files.length + ' ' + this._plFiles(r.files.length), 'success');
+                    this.showToast((share ? 'Расшифровано: ' : 'Расшифровано и скачано: ') + r.files.length + ' ' + this._plFiles(r.files.length), 'success');
                 } catch (e) { this.showToast(e.message === 'password' ? 'Неверный пароль' : 'Не удалось расшифровать: ' + e.message, 'error'); }
                 finally { f.busy = false; this._filesNote(''); this.renderTables(); }
             },
@@ -4043,6 +4049,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                 const hv = document.createElement('a'); hv.href = 'https://github.com/Finn013/Hypervault'; hv.target = '_blank'; hv.rel = 'noopener noreferrer';
                 hv.textContent = 'Hypervault'; hv.style.cssText = 'color:var(--accent2,#4b5563);font-weight:600;'; sub.appendChild(hv); sub.appendChild(document.createTextNode('.'));
                 root.appendChild(sub);
+                root.appendChild(this._filesHelp());
                 // ---- открыть .hvx с устройства (работает и без подключения) ----
                 const lb = el('div', 'margin-bottom:12px;');
                 const linp = document.createElement('input'); linp.type = 'file'; linp.id = 'files-local-input'; linp.accept = '.hvx,application/octet-stream'; linp.style.display = 'none';
@@ -4057,6 +4064,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                     lp.onkeydown = ev => { if (ev.key === 'Enter') this.filesDecryptLocal(lp.value); };
                     w.appendChild(lp);
                     w.appendChild(mkBtn('Расшифровать и сохранить', 'btn-success', () => this.filesDecryptLocal(lp.value), f.busy));
+                    if (window.ZirconAndroid) { const sb = mkBtn('📤 Поделиться', 'btn-secondary', () => this.filesDecryptLocal(lp.value, true), f.busy); sb.id = 'files-local-share'; w.appendChild(sb); }
                     w.appendChild(mkBtn('✕', 'btn-secondary', () => { f.local = null; this.renderTables(); }, f.busy));
                     lb.appendChild(w);
                 }
@@ -4211,6 +4219,7 @@ a[data-zint]::before{content:'↪ ';opacity:.6;}
                             pi.style.cssText = 'padding:8px;border:1px solid #ccc;border-radius:6px;flex:1 1 180px;min-width:0;';
                             pi.onkeydown = ev => { if (ev.key === 'Enter') this.filesDecrypt(it.id, pi.value); };
                             w.appendChild(pi); w.appendChild(mkBtn('Расшифровать и скачать', 'btn-success', () => this.filesDecrypt(it.id, pi.value), f.busy));
+                            if (window.ZirconAndroid) { const sb = mkBtn('📤 Поделиться', 'btn-secondary', () => this.filesDecrypt(it.id, pi.value, true), f.busy); sb.className += ' files-dec-share'; w.appendChild(sb); }
                             row.appendChild(w);
                             setTimeout(() => { try { pi.focus(); } catch (e) {} }, 0);
                         }
@@ -7075,7 +7084,7 @@ saveToLocalStorage(section, data) {
     const mk = (t, cls, fn) => { const b = el('button', 'btn ' + cls, t); b.onclick = fn; bs.appendChild(b); };
     const apk = !!this._apkCode();
     mk(apk ? '⬇️ Обновить' : '⬇️ Скачать', 'btn-success', () => {
-      if (apk) { try { ZirconAndroid.installUpdate(info.apk || (REL_URL + '/download/Zircon.apk')); this.showToast('Скачиваю обновление…', 'info'); } catch (e) { this.showToast('Ошибка: ' + e.message, 'error'); } }
+      if (apk) { try { this._apkUpdate(info.apk || (REL_URL + '/download/Zircon.apk')); } catch (e) { this.showToast('Ошибка: ' + e.message, 'error'); } }
       else { const a = el('a'); a.href = REL_URL; a.target = '_blank'; a.rel = 'noopener noreferrer'; document.body.appendChild(a); a.click(); a.remove(); }
       d.remove();
     });
@@ -7099,6 +7108,273 @@ saveToLocalStorage(section, data) {
   });
 })();
 
+</script>
+<style>
+#zbusy { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 9000; background: #1f2937; color: #fff; padding: 10px 16px; border-radius: 22px; display: flex; align-items: center; gap: 10px; font-size: 14px; box-shadow: 0 4px 16px rgba(0,0,0,.28); max-width: calc(100vw - 24px); pointer-events: none; }
+#zbusy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zspin { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: zspin .8s linear infinite; flex: none; }
+@keyframes zspin { to { transform: rotate(360deg); } }
+#zbusy-bar { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 9001; pointer-events: none; background: linear-gradient(90deg, transparent, var(--accent, #3b82f6), transparent) no-repeat; background-size: 40% 100%; animation: zbar 1.1s linear infinite; }
+@keyframes zbar { from { background-position: -60% 0; } to { background-position: 160% 0; } }
+html.zsaving [onclick="app.saveToCloud()"] { pointer-events: none; opacity: .7; }
+html.zsaving [onclick="app.saveToCloud()"]::after { content: ''; display: inline-block; width: 12px; height: 12px; margin-left: 8px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: zspin .8s linear infinite; vertical-align: -2px; }
+#zpinch { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 9002; background: rgba(31,41,55,.88); color: #fff; font-size: 22px; font-weight: 600; padding: 12px 22px; border-radius: 14px; pointer-events: none; }
+.zfhelp { margin: 0 0 12px; border: 1px solid #e5e7eb; border-radius: 8px; background: #f9fafb; }
+.zfhelp > summary { cursor: pointer; padding: 9px 12px; font-weight: 600; font-size: 14px; }
+.zfhelp .zfh-b { padding: 0 14px 10px; font-size: 13px; line-height: 1.5; color: #374151; }
+.zfhelp ol { margin: 4px 0 8px 18px; padding: 0; }
+.zfhelp li { margin: 3px 0; }
+.zfhelp a { color: var(--accent2, #4b5563); font-weight: 600; }
+#zsec-dlg .zsd-b { font-size: 14px; line-height: 1.5; }
+#zsec-dlg ul { margin: 6px 0 8px 18px; padding: 0; }
+</style>
+<script>
+/* ==================== Zircon 1.12 ==================== */
+(function () {
+  const A = app, AND = !!window.ZirconAndroid;
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+
+  /* ---------- индикатор работы + защита от повторных нажатий ---------- */
+  A._busy = {};
+  A._busySet = function (ch, text) {
+    if (text) this._busy[ch] = text; else delete this._busy[ch];
+    const keys = Object.keys(this._busy), H = document.documentElement;
+    H.classList.toggle('zsaving', !!this._busy.save);
+    let p = document.getElementById('zbusy'), b = document.getElementById('zbusy-bar');
+    if (!keys.length) { if (p) p.remove(); if (b) b.remove(); return; }
+    if (!b) { b = el('div'); b.id = 'zbusy-bar'; document.body.appendChild(b); }
+    if (!p) { p = el('div'); p.id = 'zbusy'; p.setAttribute('role', 'status'); p.appendChild(el('i', 'zspin')); p.appendChild(el('span')); document.body.appendChild(p); }
+    p.lastChild.textContent = this._busy[keys[keys.length - 1]];
+  };
+  const oNote = A._filesNote;
+  A._filesNote = function (t) { oNote.call(this, t); this._busySet('files', t || null); };
+  let saveN = 0;
+  const oSend = A.sendToGitHub;
+  A.sendToGitHub = async function () {
+    saveN++; this._busySet('save', 'Сохранение… не закрывайте программу');
+    try { return await oSend.apply(this, arguments); }
+    finally { if (--saveN <= 0) { saveN = 0; this._busySet('save', null); } }
+  };
+  const oSave = A.saveToCloud;
+  A.saveToCloud = async function () {
+    if (this._saveBusy) { this.showToast('Сохранение уже идёт — подождите', 'info'); return; }
+    this._saveBusy = true;
+    try { return await oSave.apply(this, arguments); } finally { this._saveBusy = false; }
+  };
+
+  /* ---------- инструкция во «Файлах» ---------- */
+  A._filesHelp = function () {
+    const f = this.state.files, d = el('details', 'zfhelp');
+    d.id = 'files-help'; d.open = !!f.helpOpen; d.ontoggle = () => { f.helpOpen = d.open; };
+    d.appendChild(el('summary', '', '📖 Как пользоваться'));
+    const b = el('div', 'zfh-b');
+    b.innerHTML =
+      '<b>Отправить файлы</b><ol>' +
+      '<li>Нажмите на рамку «Перетащите файлы…» и выберите файлы' + (AND ? ' — или в любом приложении телефона нажмите «Поделиться» → Zircon' : '') + '.</li>' +
+      '<li>Впишите, от кого, и придумайте пароль для этой отправки (два раза). В «Куда» выберите общий список или блок.</li>' +
+      '<li>Нажмите «🔒 Зашифровать и отправить» и дождитесь сообщения «Отправлено». Файлы шифруются прямо на устройстве, на сервер уходит только зашифрованный .hvx.</li>' +
+      '<li>Пароль сообщите получателю отдельно (лично или звонком). Восстановить его нельзя.</li></ol>' +
+      '<b>Получить файлы</b><ol>' +
+      '<li>В списке нажмите «🔓 Расшифровать», введите пароль отправки и нажмите «Расшифровать и скачать»' + (AND ? ' (файлы сохраняются в «Загрузки/Zircon») или «📤 Поделиться» — отправить сразу в мессенджер или почту' : '') + '.</li>' +
+      '<li>«⬇️ .hvx» скачивает файл зашифрованным — его можно переслать кому угодно, без пароля он бесполезен.</li>' +
+      '<li>Файл .hvx, полученный иначе, откройте кнопкой «📂 Открыть .hvx с устройства»' + (AND ? ' или в проводнике/мессенджере через «Открыть с помощью» → Zircon (нужен вход)' : '') + '.</li></ol>' +
+      '<b>Большие файлы</b> (больше 50 МБ): зашифруйте их в Hypervault, положите .hvx на Google Диск и отправьте его через «🔗 Ссылка».<br>' +
+      '<b>Блоки</b>: уровни 1–2 создают блоки кнопкой «＋ Блок» и выбирают, какие уровни их видят. Остальные уровни не видят ни блок, ни его название.<br><br>' +
+      '<b>Hypervault</b> — отдельная бесплатная программа для файлов .hvx без Zircon (Windows, Linux, Android, iPhone, Mac, любой браузер): ' +
+      '<a href="https://finn013.github.io/Hypervault/" target="_blank" rel="noopener noreferrer">открыть в браузере</a> · ' +
+      '<a href="https://github.com/Finn013/Hypervault/releases/latest" target="_blank" rel="noopener noreferrer">скачать</a>.';
+    d.appendChild(b);
+    return d;
+  };
+
+  /* ---------- «Поделиться» расшифрованными файлами (APK) ---------- */
+  A._shareOut = async function (files) {
+    if (!AND) { await this._filesSaveDecrypted({ files: files }); return; }
+    const total = files.reduce((n, x) => n + x.data.length, 0) || 1; let done = 0;
+    ZirconAndroid.shareBegin();
+    for (let i = 0; i < files.length; i++) {
+      const d = files[i].data, CH = 3 * 1024 * 1024;
+      if (!d.length && !ZirconAndroid.shareChunk(i, files[i].name, '')) throw new Error('не удалось подготовить файл');
+      for (let o = 0; o < d.length; o += CH) {
+        if (!ZirconAndroid.shareChunk(i, files[i].name, this._bytesToB64(d.subarray(o, Math.min(d.length, o + CH))))) throw new Error('не удалось подготовить файл');
+        done += Math.min(CH, d.length - o);
+        this._filesNote('Подготовка… ' + Math.round(done * 100 / total) + '%');
+        await new Promise(r => setTimeout(r, 0));
+      }
+    }
+    ZirconAndroid.shareSend();
+  };
+
+  /* ---------- «Открыть с помощью» (.hvx) и «Поделиться → Zircon» ---------- */
+  A._inbox = null;
+  window.__zInbox = function () {
+    let j = null; try { j = ZirconAndroid.inboxTake(); } catch (_) {}
+    if (!j) return;
+    try { A._inbox = JSON.parse(j); } catch (_) { return; }
+    if (A._inbox.error) { A.showToast('Не удалось принять файл: ' + A._inbox.error, 'error'); A._inbox = null; return; }
+    A._inboxHint = false;
+    A._inboxTry();
+  };
+  A._inboxTry = async function () {
+    const ib = this._inbox; if (!ib || this._inboxRun) return;
+    if (this.state.level === null) {
+      if (!this._inboxHint) { this._inboxHint = true; this.showToast(ib.kind === 'view' ? 'Войдите — затем файл .hvx откроется во вкладке «Файлы»' : 'Войдите — затем файлы откроются во вкладке «Файлы» для отправки', 'info'); }
+      return;
+    }
+    this._inbox = null;
+    if (!this._filesVisible()) { this.showToast('Вкладка «Файлы» недоступна вашему уровню', 'error'); return; }
+    const f = this.state.files;
+    if (f.busy) { this.showToast('Дождитесь окончания текущей операции и откройте файл снова', 'warning'); return; }
+    this._inboxRun = true;
+    try {
+      const files = [];
+      for (const x of (ib.files || [])) {
+        const r = await fetch('https://zircon.inbox/' + encodeURIComponent(x.id), { cache: 'no-store' });
+        if (!r.ok) throw new Error('файл недоступен');
+        const bl = await r.blob();
+        files.push(new File([bl], x.name || 'file', { type: x.type || 'application/octet-stream' }));
+      }
+      if (ib.kind === 'view') {
+        const x = files[0]; if (!x) return;
+        const h = new Uint8Array(await x.slice(0, 4).arrayBuffer());
+        if (String.fromCharCode.apply(null, h) !== 'HVX3') { this.showToast('Это не зашифрованный файл .hvx — Zircon открывает только их', 'error'); return; }
+        f.local = x;
+        this._inboxGo('files-local-pw', 'Введите пароль файла');
+        return;
+      }
+      if (!this._filesCanSend()) { this.showToast('Вашему уровню отправлять файлы нельзя', 'error'); return; }
+      if (!CONFIG.GITHUB.enabled) { this.showToast('Нужна строка подключения (⚙️ → Синхронизация)', 'warning'); return; }
+      const fm = this._filesForm();
+      if (files.length) {
+        fm.mode = 'files';
+        files.forEach(x => { if (!f.queue.some(q => q.name === x.name && q.size === x.size)) f.queue.push(x); });
+        this._inboxGo(fm.from ? 'files-pw1' : 'files-from', 'Впишите пароль, выберите «Куда» и нажмите «Зашифровать и отправить»');
+      } else {
+        const m = String(ib.text || '').match(/https?:\/\/[^\s<>"]+/);
+        if (!m) { this.showToast('Нет файла или ссылки для отправки', 'warning'); return; }
+        fm.mode = 'link'; fm.link = m[0]; if (!fm.lname && ib.subject) fm.lname = String(ib.subject).slice(0, 120);
+        this._inboxGo(fm.from ? 'files-lname' : 'files-from', 'Проверьте подпись и нажмите «Добавить ссылку»');
+      }
+    } catch (e) { this.showToast('Не удалось открыть файл: ' + e.message, 'error'); }
+    finally { this._inboxRun = false; }
+  };
+  A._inboxGo = function (focusId, msg) {
+    this.closeContextMenu(); this.closeSettings();
+    if (this.state.activeTab !== 'files') this.switchTab('files'); else this.renderTables();
+    setTimeout(() => { const i = document.getElementById(focusId); if (i) { i.scrollIntoView({ block: 'center' }); try { i.focus(); } catch (_) {} } }, 80);
+    this.showToast(msg, 'info');
+  };
+  const oTabs = A.updateTabsVisibility;
+  A.updateTabsVisibility = function () { const r = oTabs.apply(this, arguments); if (this._inbox) setTimeout(() => this._inboxTry(), 250); return r; };
+
+  /* ---------- «Назад» (APK): закрыть окно/меню/поиск, а не выйти ---------- */
+  const shown = e => e && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden';
+  function closeEl(m) {
+    const bt = [...m.querySelectorAll('button')].find(b => shown(b) && /^(✕|×|✖|Закрыть|Отмена|Позже|Ответить позже|Оставить как есть)/.test(b.textContent.trim()));
+    if (bt) { bt.click(); return; }
+    if (m.classList.contains('modal')) { if (m.id !== 'conflict-modal' && m.id !== 'emergency-modal') m.classList.remove('show'); return; }
+    m.remove();
+  }
+  window.__zBack = function () {
+    try {
+      const cm = document.getElementById('confirm-modal');
+      if (cm && cm.style.display === 'flex' && A._confirmResolve) { A._confirmResolve(false); return true; }
+      const ctx = document.getElementById('context-menu');
+      if (ctx && ctx.classList.contains('show')) { A.closeContextMenu(); return true; }
+      const c = [...document.querySelectorAll('.modal.show, .zwin, #zelog, .zupd-pop')].filter(shown);
+      if (c.length) {
+        const top = c.reduce((a, b) => ((+getComputedStyle(b).zIndex || 0) >= (+getComputedStyle(a).zIndex || 0) ? b : a));
+        closeEl(top); return true;
+      }
+      if (A._sOpen) { A.toggleSearch(false); return true; }
+      if (A.state.level !== null && A.hasUnsavedChanges()) {
+        A._confirmDialog('Есть несохранённые изменения. Выйти без сохранения?', 'Выйти', '#dc3545').then(ok => { if (ok) { try { ZirconAndroid.exitApp(); } catch (_) {} } });
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  };
+
+  /* ---------- щипок двумя пальцами = «🔠 Размер текста» (APK) ---------- */
+  if (AND) {
+    let d0 = 0, s0 = 100, cur = 100, raf = 0, tm = 0;
+    const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const badge = v => {
+      let b = document.getElementById('zpinch'); if (!b) { b = el('div'); b.id = 'zpinch'; document.body.appendChild(b); }
+      b.textContent = '🔠 ' + v + '%'; clearTimeout(tm); tm = setTimeout(() => { const x = document.getElementById('zpinch'); if (x) x.remove(); }, 700);
+    };
+    document.addEventListener('touchstart', e => { if (e.touches.length === 2) { d0 = dist(e.touches) || 1; s0 = cur = A._textScale(); } }, { passive: true, capture: true });
+    document.addEventListener('touchmove', e => {
+      if (!d0 || e.touches.length !== 2) return;
+      if (e.cancelable) e.preventDefault();
+      const v = Math.round(Math.min(300, Math.max(100, s0 * dist(e.touches) / d0)) / 5) * 5;
+      if (v === cur) return; cur = v;
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; A.setTextScale(cur, true); badge(cur); });
+    }, { passive: false, capture: true });
+    const end = e => { if (d0 && e.touches.length < 2) { d0 = 0; if (cur !== s0) A.setTextScale(cur); } };
+    document.addEventListener('touchend', end, { capture: true }); document.addEventListener('touchcancel', end, { capture: true });
+  }
+
+  /* ---------- запрет скриншотов (APK) ---------- */
+  /* ---------- самообновление APK: проценты, предупреждение о несохранённом ---------- */
+  A._apkUpdate = async function (url) {
+    if (this.state.level !== null && this.hasUnsavedChanges()) {
+      const ok = await this._confirmDialog('Есть несохранённые изменения. При обновлении Zircon перезапустится, и они пропадут. Сохранить и обновить?', 'Сохранить и обновить', '#28a745');
+      if (!ok) return;
+      await this.saveToCloud();
+      if (this.hasUnsavedChanges()) { this.showToast('Изменения не сохранены — обновление отложено', 'warning'); return; }
+    }
+    try { ZirconAndroid.installUpdate(url); } catch (e) { this.showToast('Ошибка: ' + e.message, 'error'); }
+  };
+  const oUpd = window.__zUpd;
+  window.__zUpd = function (msg) {
+    const m = /^@prog:(-?\d+)$/.exec(String(msg));
+    if (!m) return oUpd ? oUpd(msg) : A.showToast(msg, 'info');
+    const n = +m[1];
+    if (n >= 0) A._busySet('upd', 'Скачивание обновления… ' + n + '%');
+    else if (n === -3) A._busySet('upd', 'Скачивание обновления…');
+    else if (n === -2) A._busySet('upd', 'Установка обновления… Zircon откроется заново, пароль нужно будет ввести снова');
+    else A._busySet('upd', null);
+  };
+
+  A._secOn = function () { try { return !!ZirconAndroid.isSecure(); } catch (_) { return true; } };
+  A._syncSec = function () { const c = document.getElementById('zsec-chk'); if (c) c.checked = this._secOn(); };
+  A.setSecureUI = function (on) {
+    if (!AND) return;
+    if (on) { ZirconAndroid.setSecure(true); this._syncSec(); this.showToast('Запрет скриншотов включён', 'success'); return; }
+    this._syncSec();   // галочка вернётся, пока не подтвердят
+    document.querySelectorAll('#zsec-dlg').forEach(x => x.remove());
+    const ov = el('div', 'modal show'); ov.id = 'zsec-dlg'; ov.style.zIndex = '20000';
+    const box = el('div', 'modal-content'); box.style.maxWidth = '460px';
+    box.appendChild(el('div', 'modal-header', '⚠️ Отключить запрет скриншотов?'));
+    const body = el('div', 'modal-body zsd-b');
+    body.innerHTML = 'Сейчас Zircon не даёт делать снимки и запись экрана, а в списке недавних приложений вместо содержимого показывает пустое окно.<br><br><b>Если отключить:</b><ul>' +
+      '<li>любой, кто возьмёт телефон, сможет за секунду сфотографировать открытые таблицы и файлы;</li>' +
+      '<li>программы записи экрана, удалённого доступа и вредоносные приложения смогут видеть всё, что открыто в Zircon;</li>' +
+      '<li>снимки попадают в галерею и облачные копии (Google Фото и др.) — оттуда их легко переслать и трудно удалить;</li>' +
+      '<li>содержимое будет видно в списке недавних приложений.</li></ul>' +
+      'Отключайте, только если понимаете риск. Настройка действует только на этом телефоне, её можно включить обратно в любой момент.';
+    box.appendChild(body);
+    const ft = el('div', 'modal-footer'); ft.style.cssText = 'flex-wrap:wrap;gap:8px;';
+    const keep = el('button', 'btn btn-success', 'Оставить как есть');
+    const off = el('button', 'btn btn-danger', ''); off.disabled = true; off.style.background = '#dc3545'; off.style.color = '#fff';
+    let n = 10, t = 0;
+    const lab = () => { off.textContent = n > 0 ? 'Отключить (' + n + ')' : 'Всё равно отключить'; };
+    lab(); t = setInterval(() => { n--; lab(); if (n <= 0) { clearInterval(t); off.disabled = false; } }, 1000);
+    const close = () => { clearInterval(t); ov.remove(); };
+    keep.onclick = close;
+    off.onclick = () => { if (off.disabled) return; ZirconAndroid.setSecure(false); close(); this._syncSec(); this.showToast('Запрет скриншотов отключён на этом телефоне', 'warning'); };
+    ft.appendChild(keep); ft.appendChild(off); box.appendChild(ft); ov.appendChild(box);
+    ov.onclick = e => { if (e.target === ov) close(); };
+    document.body.appendChild(ov);
+  };
+  const oOpen = A.openSettings;
+  A.openSettings = function () { const r = oOpen.apply(this, arguments); if (AND) this._syncSec(); return r; };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (AND) { const r = document.getElementById('zsec-row'); if (r) r.style.display = ''; A._syncSec(); setTimeout(() => window.__zInbox(), 300); }
+  });
+})();
 </script>
 </body>
 </html>
